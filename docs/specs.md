@@ -1,0 +1,113 @@
+# Néon Blind — cahier des charges
+
+> Nom provisoire. Document de référence pour le développement. Les points marqués **[À valider]** sont des propositions par défaut, modifiables.
+
+## 1. Concept
+Blind test musical sur mobile. Un extrait est joué, le joueur trouve **le titre** parmi 4 choix, puis, s'il a été assez rapide, **l'artiste** parmi 4 nouveaux choix. À la fin du temps imparti, le clip du morceau apparaît avec le titre et l'artiste.
+
+## 2. Thèmes
+| Thème | Contenu |
+|---|---|
+| Tous styles | tous genres musicaux confondus |
+| Films | bandes originales, chansons de films |
+| Dessins animés | génériques et chansons de dessins animés |
+| Jeux vidéo | musiques et thèmes de jeux vidéo |
+| Décennies | 1970, 1980, 1990, 2000, 2010, 2020 (un thème par décennie) |
+
+Les mauvais choix proposés viennent **du même thème** (et, pour les décennies, de la même décennie) pour rester crédibles.
+
+## 3. Déroulé d'une manche
+1. **Écoute** (durée réglable, **15 s par défaut**, de 5 à 30 s, l'extrait Deezer durant 30 s). Le clip est **masqué** : on voit le chrono, une animation néon et les **4 choix de titre**.
+2. Le joueur choisit un titre. **Une seule tentative.**
+   - Bonne réponse **avant la fin du chrono** → **4 choix d'artiste** apparaissent aussitôt (une seule tentative).
+   - Mauvaise réponse → plus de réponse possible pour cette manche.
+3. **Révélation** (≈ 8 s) [À valider] : clip YouTube affiché **en entier, non recouvert** (ou pochette d'album si pas de clip), titre, artiste, points gagnés, classement provisoire.
+4. Manche suivante. **10 manches par défaut** [À valider : 5 / 10 / 15 / 20].
+
+### Points [À valider]
+- Titre correct : `500 + 500 × (temps restant / durée)`
+- Artiste correct : `250 + 250 × (temps restant / durée)`
+- Mauvaise réponse ou pas de réponse : 0
+- **Vainqueur de la manche** : le titre juste le plus rapide. En cas d'égalité de points sur la partie, c'est le cumul des temps de réponse justes le plus faible qui départage.
+- Le calcul est dans `packages/shared` et **refait côté base** pour les parties en ligne.
+
+## 4. Modes de jeu
+### 4.1 Solo
+- Partie immédiate, sans salon. Audio sur le téléphone.
+- Compte dans les **statistiques personnelles**, **pas dans les classements**.
+
+### 4.2 Local avec TV
+- L'hôte crée un **salon privé**, puis appuie sur le bouton **Cast** (Chromecast / Google TV) ou **AirPlay**.
+- **Google Cast** : la TV charge la page `apps/tv` (Web Receiver personnalisé). Elle affiche la manche, le chrono, la révélation, le code du salon et un **QR code**. **L'extrait est joué par la TV.** Tous les téléphones, celui de l'hôte compris, servent de télécommandes.
+- **AirPlay** : le téléphone de l'hôte envoie un « second écran » à la TV (vue TV dédiée, et non une recopie). Les autres téléphones rejoignent le salon normalement.
+- **Solution de secours** (premiers tests) : simple recopie de l'écran.
+- Aucune adresse à taper sur la TV : tout se lance depuis le téléphone.
+- Ne compte pas dans les classements [À valider].
+
+### 4.3 En ligne
+- **Partie rapide (salon public)** : le joueur choisit un thème et appuie sur « Jouer ». Le système **rejoint d'abord un salon public en attente, non plein et du même thème**. Il n'en crée un que s'il n'y en a aucun.
+- **Salon privé** : création d'un salon avec code (ex. `K7NX`), à partager avec des amis.
+- Chaque téléphone joue l'extrait. **Compte dans les classements.**
+
+## 5. Salon d'attente (Supabase)
+- Le créateur est **automatiquement joueur** du salon.
+- **Maximum 10 joueurs.**
+- **Délai d'attente : 20 s, remis à zéro à chaque nouvel arrivant.** La partie démarre automatiquement quand le délai est écoulé ou dès que **10 joueurs** sont présents.
+- Bouton **« Lancer maintenant »** pour le créateur d'un salon privé.
+- Liste des joueurs en direct (Supabase Presence).
+- Le téléphone du créateur surveille le délai et déclenche le départ. **Si le créateur se déconnecte, un autre joueur reprend ce rôle automatiquement.**
+- **[À valider]** Partie rapide seul à la fin du délai : continuer d'attendre, ou proposer de jouer en solo ?
+- **Création/connexion sans doublons** : une seule fonction Postgres `join_or_create_quick_room(theme)` cherche et réserve une place de façon atomique (`SELECT … FOR UPDATE SKIP LOCKED`), sinon crée le salon. Deux joueurs qui cliquent en même temps se retrouvent dans le même salon.
+
+### Synchronisation et équité
+- Les extraits de la manche suivante sont **téléchargés à l'avance** sur chaque appareil.
+- Le départ de la manche est diffusé avec une **heure de départ** sur l'horloge du serveur (chaque appareil calcule son décalage d'horloge à la connexion).
+- Le temps de réponse est mesuré **à partir du démarrage réel de l'extrait sur l'appareil**, puis contrôlé côté base (cohérence avec l'heure serveur).
+- Les téléphones ne reçoivent **jamais** la bonne réponse avant la révélation. La fonction `submit_answer` renvoie juste/faux et, si c'est juste à temps, les 4 choix d'artiste.
+
+## 6. Invitations (sans nom de domaine)
+- Bouton **« Inviter »** → menu de partage natif du téléphone (WhatsApp, SMS, Messenger, Discord…).
+- Message : code du salon + lien gratuit hébergé sur **GitHub Pages** (`https://<pseudo>.github.io/neon-blind/join?code=K7NX`).
+- La page `apps/join` essaie d'ouvrir l'app (`neonblind://join/K7NX`). Si l'app n'est pas installée, elle affiche le code et les liens vers les stores.
+- **QR code** du salon affiché sur l'écran d'attente et sur la TV.
+- Plus tard, avec un compte Apple Developer : ouverture directe via les liens universels iOS. Les App Links Android sont gratuits.
+
+## 7. Profil et classements
+- **Profil** : pseudo, avatar, **pays** (liste ISO 3166-1) et **région** (liste ISO 3166-2), choisis dans des listes et non tapés à la main. Aucune géolocalisation GPS.
+- **Classements** : **hebdomadaire** et **mensuel**, aux niveaux **région / pays / monde**, filtrables par thème [À valider].
+- **Seules les parties en ligne comptent.**
+- **Remise à zéro en UTC** : lundi 00:00 UTC (hebdo), le 1er du mois 00:00 UTC (mensuel), via **pg_cron**. On garde l'historique des périodes passées.
+- **Stats personnelles** (écran « Mes stats ») : parties, taux de réussite, temps moyen, réussite par thème, records, dernières parties.
+
+## 8. Données et services
+- **Catalogue** (table `tracks`) : `deezer_id`, titre, artiste, année, thèmes, `youtube_id` (facultatif), `active`. Rempli via un script d'import à partir de playlists Deezer par thème.
+- **Audio** : URL d'extrait récupérée à la volée via l'API Deezer à partir de `deezer_id`. Pas de stockage de MP3. Proxy en Edge Function pour la page TV (pas de CORS sur l'API Deezer).
+- **Tables principales** : `profiles`, `tracks`, `rooms`, `room_players`, `rounds`, `answers`, `scores_period` (+ vues de classement).
+- **RLS activée partout.** Écritures sensibles (réponses, points, statut des salons) uniquement via des fonctions Postgres.
+
+## 9. Style visuel (néon)
+Référence : `docs/design/maquette-neon.png`.
+- Fond très sombre violet-noir (≈ `#0B0614`), cartes `#150C24` avec bordure fine lumineuse.
+- Couleurs néon : rose `#FF2BD6` (actions principales), violet `#A855F7`, cyan `#22D3EE` (chrono, progression), vert `#22E39A` (bonne réponse), rouge `#FF4D6D` (erreur).
+- Effets : halos lumineux (ombres colorées), dégradés, chrono circulaire, onde audio animée, transitions vives.
+- Typographie : sans-serif condensée en gras capitales pour les titres (ex. Oxanium ou Barlow Condensed, Google Fonts gratuites), sans-serif lisible pour le reste.
+- Écrans : Accueil (choix du thème, Partie express, Solo / Local / En ligne), Réglages de partie, Manche (écoute + choix), Révélation, Salons en ligne, Salle d'attente, Résultats/podium, Mes stats, Classements, Profil, + écran TV 16:9.
+- Navigation par onglets : Accueil / En ligne / Stats.
+
+## 10. Contraintes et coûts
+- **Gratuit** : Expo/EAS (plan gratuit), Supabase (plan gratuit), GitHub Pages, API Deezer.
+- **Frais inévitables, plus tard seulement** : inscription Google Cast (5 $ une fois, nécessaire pour la page TV personnalisée), publication Google Play et Apple App Store.
+- **Interdits** : Spotify (jeux et quiz interdits par sa politique développeur), masquage du lecteur YouTube, stockage des extraits audio.
+- Avant toute publication commerciale : vérifier les conditions d'utilisation de Deezer et les droits musicaux.
+
+## 11. Feuille de route
+| Étape | Contenu | Test |
+|---|---|---|
+| 0 | Monorepo, Expo, page TV vide, Supabase local, thème néon de base | L'app s'ouvre dans Expo Go |
+| 1 | **Solo** : catalogue de test (≈ 50 titres), manche complète, points, résultats | Jouer 10 manches sur le téléphone |
+| 2 | Comptes Supabase, profil (pays/région), stats perso | Créer un profil, voir ses stats |
+| 3 | **En ligne** : salons privés/publics, attente 20 s, synchro, anti-triche | 2 téléphones dans le même salon |
+| 4 | Partage du code + page `join` sur GitHub Pages + QR code | Inviter via WhatsApp |
+| 5 | **TV** : recopie d'écran, puis Web Receiver Cast, puis AirPlay second écran | Partie sur la TV avec 2 télécommandes |
+| 6 | Classements hebdo/mensuels région/pays/monde + pg_cron | Remise à zéro simulée |
+| 7 | Catalogue complet par thème, finitions, publication | — |

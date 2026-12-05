@@ -1,0 +1,23 @@
+# Bibliothèques téléchargées par npm (se réinstallent avec `npm install`)
+node_modules/
+
+# Secrets : ne jamais commiter (seul .env.example, sans vraies valeurs, est suivi)
+.env
+.env.*
+!.env.example
+
+# Fichiers générés par Expo, Vite et les compilations
+.expo/
+dist/
+web-build/
+build/
+*.tsbuildinfo
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+
+# Journaux et fichiers système
+*.log
+npm-debug.log*
+.DS_Store
