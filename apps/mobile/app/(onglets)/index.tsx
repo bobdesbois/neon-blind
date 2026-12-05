@@ -8,6 +8,7 @@ import {
   type ThemeId,
   THEMES_PRINCIPAUX,
 } from '@neon-blind/shared';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -81,6 +82,8 @@ export default function EcranAccueil() {
             titre={textes.accueil.partieExpress}
             detail={detailPartieExpress}
             icone={icones.jouer}
+            // Provisoire (étape 1.3) : ouvre le test du son. Lancera la partie à l'étape 1.4.
+            onPress={() => router.push('/test-son')}
           />
 
           <View style={styles.section}>

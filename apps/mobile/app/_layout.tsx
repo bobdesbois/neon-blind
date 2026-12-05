@@ -6,7 +6,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
-import { fichiersPolices } from '@/src/polices';
+import { configurerAudio } from '@/src/audio/modeAudio';
+import { fichiersPolices, polices } from '@/src/polices';
 
 export {
   // Affiche un écran d'erreur si un écran plante.
@@ -19,6 +20,9 @@ export const unstable_settings = {
 
 // Garde l'écran de démarrage affiché tant que les polices ne sont pas chargées.
 SplashScreen.preventAutoHideAsync();
+
+// Son en mode silencieux, pas de mélange avec d'autres apps (voir modeAudio.ts).
+configurerAudio().catch((e: unknown) => console.warn('Réglages audio impossibles', e));
 
 /** Couleurs néon appliquées à la navigation (fonds, barres, bordures). */
 const themeNeon: typeof DarkTheme = {
@@ -54,8 +58,16 @@ export default function LayoutRacine() {
   return (
     <ThemeProvider value={themeNeon}>
       <StatusBar style="light" />
-      <Stack>
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: couleurs.carte },
+          headerTintColor: couleurs.texte,
+          headerTitleStyle: { fontFamily: polices.gras },
+          headerBackButtonDisplayMode: 'minimal',
+        }}
+      >
         <Stack.Screen name="(onglets)" options={{ headerShown: false }} />
+        <Stack.Screen name="test-son" />
       </Stack>
     </ThemeProvider>
   );

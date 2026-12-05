@@ -39,7 +39,7 @@ export function CarteGroupeThemes({ titre, detail, icone, themes, themeChoisi, o
         {themes.map((theme) => (
           <PastilleNeon
             key={theme}
-            libelle={textes.themes[theme]}
+            libelle={textes.themesCourts[theme] ?? textes.themes[theme]}
             choisie={theme === themeChoisi}
             onPress={() => onChoisir(theme)}
           />

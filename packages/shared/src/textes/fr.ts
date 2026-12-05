@@ -47,6 +47,24 @@ export const fr = {
     bientot: 'Bientôt disponible',
   },
 
+  /** Écran provisoire de l'étape 1.3 (remplacé par la partie à l'étape 1.4). */
+  testSon: {
+    titre: 'Test du son',
+    morceau: (numero: number, total: number) => `Morceau ${numero} / ${total}`,
+    etats: {
+      vide: 'Aucun extrait',
+      chargement: 'Chargement…',
+      pret: 'Prêt',
+      lecture: 'Lecture',
+      pause: 'En pause',
+      erreur: 'Erreur',
+    },
+    delaiDemarrage: (ms: number) => `Démarrage du son : ${ms} ms après l’appui`,
+    jouer: 'Jouer',
+    pause: 'Pause',
+    suivant: 'Morceau suivant',
+  },
+
   introuvable: {
     titre: 'Oups !',
     message: 'Cet écran n’existe pas.',
@@ -65,6 +83,16 @@ export const fr = {
     'decennie-2020': 'Années 2020',
     'style-rock': 'Rock',
   } satisfies Record<ThemeId, string>,
+
+  /** Libellés courts pour les pastilles (sinon on affiche le nom complet ci-dessus). */
+  themesCourts: {
+    'decennie-1970': '70',
+    'decennie-1980': '80',
+    'decennie-1990': '90',
+    'decennie-2000': '2000',
+    'decennie-2010': '2010',
+    'decennie-2020': '2020',
+  } as Partial<Record<ThemeId, string>>,
 
   /** Petite description sous le nom du thème, sur les cartes de l'accueil. */
   themesDetail: {
