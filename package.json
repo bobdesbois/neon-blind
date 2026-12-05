@@ -1,0 +1,17 @@
+{
+  "name": "neon-blind",
+  "private": true,
+  "description": "Néon Blind — blind test musical (app mobile, page TV, code partagé)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "mobile": "npm run start --workspace=@neon-blind/mobile",
+    "tv": "npm run dev --workspace=@neon-blind/tv",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

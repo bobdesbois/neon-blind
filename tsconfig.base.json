@@ -1,0 +1,16 @@
+// Réglages TypeScript communs à tout le monorepo.
+// Chaque app (mobile, tv) et chaque package l'étend et ajoute ce qui lui est propre (Expo, Vite).
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true
+  }
+}
