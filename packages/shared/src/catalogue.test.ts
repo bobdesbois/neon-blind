@@ -27,7 +27,8 @@ describe('appartenance à un thème', () => {
 
   it('un thème principal suit la liste du morceau', () => {
     expect(appartientAuTheme(bo, 'films')).toBe(true);
-    expect(appartientAuTheme(bo, 'jeux-video')).toBe(false);
+    expect(appartientAuTheme(bo, 'dessins-animes')).toBe(false);
+    expect(appartientAuTheme(bo, 'style-rock')).toBe(false);
   });
 
   it('la décennie est déduite de l’année', () => {
@@ -58,7 +59,7 @@ describe('thème jouable : au moins 10 morceaux et 4 artistes différents', () =
   });
 
   it('thème vide : pas jouable', () => {
-    expect(themeJouable(dixMorceaux, 'jeux-video')).toBe(false);
+    expect(themeJouable(dixMorceaux, 'style-rock')).toBe(false);
   });
 });
 

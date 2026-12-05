@@ -1,51 +1,49 @@
-import { couleurs, DECENNIES, espacements, textes, type ThemeId } from '@neon-blind/shared';
+import { couleurs, espacements, textes, type ThemeId } from '@neon-blind/shared';
 import { SymbolView } from 'expo-symbols';
 import { type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 import { CarteNeon } from '@/src/composants/CarteNeon';
 import { PastilleNeon } from '@/src/composants/PastilleNeon';
-import { icones } from '@/src/icones';
+import type { NomIcone } from '@/src/icones';
 import { lueur } from '@/src/neon';
 import { polices } from '@/src/polices';
 
 type Props = {
-  /** Thème actuellement choisi : si c'est une décennie, la carte et sa pastille s'allument. */
+  titre: string;
+  detail: string;
+  icone: NomIcone;
+  /** Thèmes du groupe, affichés en pastilles (ex. les décennies, les styles). */
+  themes: readonly ThemeId[];
+  /** Thème actuellement choisi : s'il fait partie du groupe, la carte et sa pastille s'allument. */
   themeChoisi: ThemeId;
   onChoisir: (theme: ThemeId) => void;
   style?: StyleProp<ViewStyle>;
 };
 
-/** Carte large (2 colonnes) qui regroupe les décennies sous forme de pastilles. */
-export function CarteDecennies({ themeChoisi, onChoisir, style }: Props) {
-  const allumee = themeChoisi.startsWith('decennie-');
+/** Carte large (2 colonnes) qui regroupe plusieurs thèmes sous forme de pastilles (Décennies, Styles). */
+export function CarteGroupeThemes({ titre, detail, icone, themes, themeChoisi, onChoisir, style }: Props) {
+  const allumee = themes.includes(themeChoisi);
 
   return (
     <CarteNeon allumee={allumee} couleur={couleurs.rose} style={[styles.carte, style]}>
       <View style={styles.entete}>
-        <SymbolView
-          name={icones.decennies}
-          tintColor={allumee ? couleurs.rose : couleurs.violet}
-          size={26}
-        />
+        <SymbolView name={icone} tintColor={allumee ? couleurs.rose : couleurs.violet} size={26} />
         <View style={styles.textes}>
-          <Text style={styles.nom}>{textes.accueil.decennies}</Text>
-          <Text style={styles.detail}>{textes.accueil.decenniesDetail}</Text>
+          <Text style={styles.nom}>{titre}</Text>
+          <Text style={styles.detail}>{detail}</Text>
         </View>
         {allumee && <View style={styles.voyant} />}
       </View>
 
       <View style={styles.pastilles}>
-        {DECENNIES.map((annee) => {
-          const theme = `decennie-${annee}` as const;
-          return (
-            <PastilleNeon
-              key={theme}
-              libelle={textes.themes[theme]}
-              choisie={theme === themeChoisi}
-              onPress={() => onChoisir(theme)}
-            />
-          );
-        })}
+        {themes.map((theme) => (
+          <PastilleNeon
+            key={theme}
+            libelle={textes.themes[theme]}
+            choisie={theme === themeChoisi}
+            onPress={() => onChoisir(theme)}
+          />
+        ))}
       </View>
     </CarteNeon>
   );

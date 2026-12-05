@@ -8,13 +8,13 @@
  * - `deezerId` : à préciser pour forcer une version précise (sinon le script choisit la plus écoutée).
  */
 
-import type { ThemePrincipal } from '../../packages/shared/src/themes-musicaux.ts';
+import type { ThemeAttribue } from '../../packages/shared/src/themes-musicaux.ts';
 
 export type Selection = {
   titre: string;
   artiste: string;
   annee: number;
-  themes: ThemePrincipal[];
+  themes: ThemeAttribue[];
   recherche?: { titre?: string; artiste?: string };
   deezerId?: number;
 };
@@ -33,11 +33,11 @@ const dessinsAnimes = (titre: string, artiste: string, annee: number, extra: Par
   themes: ['dessins-animes'],
   ...extra,
 });
-const jeuxVideo = (titre: string, artiste: string, annee: number, extra: Partial<Selection> = {}): Selection => ({
+const rock = (titre: string, artiste: string, annee: number, extra: Partial<Selection> = {}): Selection => ({
   titre,
   artiste,
   annee,
-  themes: ['jeux-video'],
+  themes: ['style-rock'],
   ...extra,
 });
 const tube = (titre: string, artiste: string, annee: number, extra: Partial<Selection> = {}): Selection => ({
@@ -80,39 +80,48 @@ export const SELECTION: Selection[] = [
   dessinsAnimes('Ce rêve bleu', 'Karine Costa & Paul Manoury', 1992, { recherche: { artiste: 'Karine Costa' } }),
   dessinsAnimes('Libérée, délivrée', 'Anaïs Delva', 2013),
 
-  // --- Jeux vidéo : thèmes et musiques ---
-  jeuxVideo('Still Alive', 'Ellen McLain', 2007, { deezerId: 3947010221 }),
-  jeuxVideo('Baba Yetu', 'Christopher Tin', 2005),
-  jeuxVideo('Dragonborn', 'Jeremy Soule', 2011),
-  jeuxVideo('Sweden', 'C418', 2011),
-  jeuxVideo('One-Winged Angel', 'Nobuo Uematsu', 1997),
-  jeuxVideo('Megalovania', 'Toby Fox', 2015),
-  jeuxVideo('Snake Eater', 'Cynthia Harrell', 2004, { deezerId: 621152662 }),
-  jeuxVideo('Warriors', 'Imagine Dragons', 2014),
-  jeuxVideo('Legends Never Die', 'Against The Current', 2017, { deezerId: 3497475851 }),
-  jeuxVideo('Ezio’s Family', 'Jesper Kyd', 2009, { recherche: { titre: "Ezio's Family" } }),
-  jeuxVideo('The Last of Us', 'Gustavo Santaolalla', 2013),
-  jeuxVideo('BFG Division', 'Mick Gordon', 2016),
-  jeuxVideo('Halo', 'Martin O’Donnell', 2001, { recherche: { artiste: "Martin O'Donnell" } }),
+  // --- Style Rock (les tubes rock plus bas sont aussi étiquetés « style-rock ») ---
+  rock('Smoke on the Water', 'Deep Purple', 1972),
+  rock('Stairway to Heaven', 'Led Zeppelin', 1971),
+  rock('Highway to Hell', 'AC/DC', 1979),
+  rock('Another Brick in the Wall (Part 2)', 'Pink Floyd', 1979, { recherche: { titre: 'Another Brick in the Wall' } }),
+  rock('Should I Stay or Should I Go', 'The Clash', 1982),
+  rock('Livin’ on a Prayer', 'Bon Jovi', 1986, { recherche: { titre: "Livin' on a Prayer" } }),
+  rock('Sweet Child O’ Mine', 'Guns N’ Roses', 1987, { recherche: { titre: "Sweet Child O' Mine", artiste: "Guns N' Roses" } }),
+  rock('Enter Sandman', 'Metallica', 1991),
+  rock('Zombie', 'The Cranberries', 1994),
+  rock('Wonderwall', 'Oasis', 1995),
+  rock('In the End', 'Linkin Park', 2000),
+  rock('Mr. Brightside', 'The Killers', 2004),
+  rock('Do I Wanna Know?', 'Arctic Monkeys', 2013),
+  rock('I Wanna Be Your Slave', 'Måneskin', 2021),
 
   // --- Tubes de toutes les décennies (thème « Tous styles » et décennies) ---
-  tube('Bohemian Rhapsody', 'Queen', 1975),
+  tube('Bohemian Rhapsody', 'Queen', 1975, { themes: ['style-rock'] }),
   tube('Dancing Queen', 'ABBA', 1976),
-  tube('Hotel California', 'Eagles', 1977),
+  tube('Hotel California', 'Eagles', 1977, { themes: ['style-rock'] }),
   tube('Le Freak', 'Chic', 1978),
   tube('Alexandrie Alexandra', 'Claude François', 1977),
   tube('Billie Jean', 'Michael Jackson', 1982, { deezerId: 831313 }),
   tube('Take On Me', 'a-ha', 1985),
   tube('Africa', 'Toto', 1982),
   tube('Les Démons de minuit', 'Images', 1986),
-  tube('Smells Like Teen Spirit', 'Nirvana', 1991),
+  tube('Smells Like Teen Spirit', 'Nirvana', 1991, { themes: ['style-rock'] }),
   tube('Wannabe', 'Spice Girls', 1996),
   tube('Around the World', 'Daft Punk', 1997),
   tube('Allumer le feu', 'Johnny Hallyday', 1998),
   tube('Crazy in Love', 'Beyoncé', 2003),
   tube('Hey Ya!', 'OutKast', 2003),
-  tube('Seven Nation Army', 'The White Stripes', 2003),
+  tube('Seven Nation Army', 'The White Stripes', 2003, { themes: ['style-rock'] }),
   tube('Alors on danse', 'Stromae', 2009),
+  tube('Toxic', 'Britney Spears', 2003),
+  tube('Rehab', 'Amy Winehouse', 2006),
+  tube('Umbrella', 'Rihanna', 2007),
+  tube('Bad Romance', 'Lady Gaga', 2009),
+  tube('Rolling in the Deep', 'Adele', 2010),
+  tube('Happy', 'Pharrell Williams', 2013),
+  tube('Dernière danse', 'Indila', 2013),
+  tube('Blinding Lights', 'The Weeknd', 2019),
   tube('Get Lucky', 'Daft Punk', 2013),
   tube('Uptown Funk', 'Mark Ronson & Bruno Mars', 2014, { recherche: { artiste: 'Mark Ronson' } }),
   tube('Despacito', 'Luis Fonsi', 2017),

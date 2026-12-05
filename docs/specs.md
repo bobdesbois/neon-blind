@@ -11,10 +11,12 @@ Blind test musical sur mobile. Un extrait est joué, le joueur trouve **le titre
 | Tous styles | tous genres musicaux confondus |
 | Films | bandes originales, chansons de films |
 | Dessins animés | génériques et chansons de dessins animés |
-| Jeux vidéo | musiques et thèmes de jeux vidéo |
 | Décennies | 1970, 1980, 1990, 2000, 2010, 2020 (un thème par décennie) |
+| Styles | un thème par style musical : Rock pour commencer, puis Punk, R&B, Rap… |
 
-Les mauvais choix proposés viennent **du même thème** (et, pour les décennies, de la même décennie) pour rester crédibles.
+Les mauvais choix proposés viennent **du même thème** (et, pour les décennies et les styles, de la même décennie ou du même style) pour rester crédibles.
+
+> Décision du 5/12/2026 : le thème « Jeux vidéo » est retiré (questions « Qui chante ? » sur des compositeurs, trop difficiles) et remplacé par « Styles ».
 
 ## 3. Déroulé d'une manche
 1. **Écoute** (durée réglable, **15 s par défaut**, de 5 à 30 s, l'extrait Deezer durant 30 s). Le clip est **masqué** : on voit le chrono, une animation néon et les **4 choix de titre**.

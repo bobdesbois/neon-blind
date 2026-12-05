@@ -15,7 +15,7 @@ import {
   terminerEcoute,
 } from './partie';
 
-/** Faux catalogue : 12 musiques de films (6 artistes) et 3 de jeux vidéo. */
+/** Faux catalogue : 12 musiques de films (6 artistes) et 3 de dessins animés. */
 const ARTISTES = ['Survivor', 'Queen', 'Bonnie Tyler', 'Kenny Loggins', 'Irene Cara', 'Berlin'];
 const CATALOGUE: Morceau[] = [
   ...Array.from({ length: 12 }, (_, i): Morceau => ({
@@ -27,10 +27,10 @@ const CATALOGUE: Morceau[] = [
   })),
   ...Array.from({ length: 3 }, (_, i): Morceau => ({
     deezerId: 100 + i,
-    titre: `Jeu ${i + 1}`,
-    artiste: `Studio ${i + 1}`,
+    titre: `Générique ${i + 1}`,
+    artiste: `Chanteur ${i + 1}`,
     annee: 2010,
-    themes: ['jeux-video'],
+    themes: ['dessins-animes'],
   })),
 ];
 
@@ -102,7 +102,7 @@ describe('création d’une partie', () => {
   });
 
   it('refuse un thème trop peu fourni', () => {
-    expect(() => creerPartie(CATALOGUE, { ...REGLAGES, theme: 'jeux-video' }, creerAlea(1))).toThrow();
+    expect(() => creerPartie(CATALOGUE, { ...REGLAGES, theme: 'dessins-animes' }, creerAlea(1))).toThrow();
   });
 });
 

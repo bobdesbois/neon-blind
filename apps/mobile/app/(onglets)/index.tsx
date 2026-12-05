@@ -1,7 +1,9 @@
 import {
+  DECENNIES,
   DUREE_ECOUTE_S,
   espacements,
   NOMBRE_MANCHES,
+  STYLES,
   textes,
   type ThemeId,
   THEMES_PRINCIPAUX,
@@ -11,11 +13,14 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BoutonPrincipal, BoutonSecondaire } from '@/src/composants/BoutonsNeon';
-import { CarteDecennies } from '@/src/composants/CarteDecennies';
+import { CarteGroupeThemes } from '@/src/composants/CarteGroupeThemes';
 import { CarteTheme } from '@/src/composants/CarteTheme';
 import { FondNeon } from '@/src/composants/FondNeon';
 import { TitreNeon } from '@/src/composants/TitreNeon';
 import { icones } from '@/src/icones';
+
+const THEMES_DECENNIES = DECENNIES.map((annee) => `decennie-${annee}` as const);
+const THEMES_STYLES = STYLES.map((style) => `style-${style}` as const);
 
 /**
  * Accueil : choix du thème, « Partie express » et autres modes de jeu.
@@ -48,10 +53,23 @@ export default function EcranAccueil() {
                   theme={theme}
                   choisi={theme === themeChoisi}
                   onPress={() => setThemeChoisi(theme)}
-                  style={styles.caseGrille}
+                  style={theme === 'tous-styles' ? styles.caseLarge : styles.caseGrille}
                 />
               ))}
-              <CarteDecennies
+              <CarteGroupeThemes
+                titre={textes.accueil.decennies}
+                detail={textes.accueil.decenniesDetail}
+                icone={icones.decennies}
+                themes={THEMES_DECENNIES}
+                themeChoisi={themeChoisi}
+                onChoisir={setThemeChoisi}
+                style={styles.caseLarge}
+              />
+              <CarteGroupeThemes
+                titre={textes.accueil.styles}
+                detail={textes.accueil.stylesDetail}
+                icone={icones.styles}
+                themes={THEMES_STYLES}
                 themeChoisi={themeChoisi}
                 onChoisir={setThemeChoisi}
                 style={styles.caseLarge}

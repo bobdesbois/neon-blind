@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { normaliser, themeJouable } from './catalogue';
 import { CATALOGUE_TEST } from './catalogue-test';
-import { THEMES_PRINCIPAUX } from './themes-musicaux';
+import { STYLES, THEMES_ATTRIBUABLES, THEMES_PRINCIPAUX } from './themes-musicaux';
 
 describe('catalogue de test', () => {
-  it('contient environ 50 à 70 morceaux', () => {
+  it('contient environ 50 à 80 morceaux', () => {
     expect(CATALOGUE_TEST.length).toBeGreaterThanOrEqual(50);
-    expect(CATALOGUE_TEST.length).toBeLessThanOrEqual(70);
+    expect(CATALOGUE_TEST.length).toBeLessThanOrEqual(80);
   });
 
   it('chaque morceau est complet', () => {
@@ -16,7 +16,7 @@ describe('catalogue de test', () => {
       expect(morceau.titre.trim()).not.toBe('');
       expect(morceau.artiste.trim()).not.toBe('');
       expect(morceau.annee).toBeGreaterThanOrEqual(1950);
-      expect(morceau.themes.every((t) => THEMES_PRINCIPAUX.includes(t))).toBe(true);
+      expect(morceau.themes.every((t) => THEMES_ATTRIBUABLES.includes(t))).toBe(true);
     }
   });
 
@@ -31,7 +31,11 @@ describe('catalogue de test', () => {
     expect(themeJouable(CATALOGUE_TEST, theme)).toBe(true);
   });
 
-  it('au moins une décennie est jouable (les années 80)', () => {
-    expect(themeJouable(CATALOGUE_TEST, 'decennie-1980')).toBe(true);
+  it.each(STYLES)('le style « %s » est jouable', (style) => {
+    expect(themeJouable(CATALOGUE_TEST, `style-${style}`)).toBe(true);
+  });
+
+  it.each([1970, 1980, 1990, 2000, 2010] as const)('les années %i sont jouables', (annee) => {
+    expect(themeJouable(CATALOGUE_TEST, `decennie-${annee}`)).toBe(true);
   });
 });

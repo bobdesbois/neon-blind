@@ -1,5 +1,5 @@
 import { MIN_ARTISTES_THEME, MIN_MORCEAUX_THEME, NOMBRE_CHOIX } from './regles';
-import { DECENNIES, type Decennie, type ThemeId, type ThemePrincipal } from './themes-musicaux';
+import { DECENNIES, type Decennie, type ThemeAttribue, type ThemeId } from './themes-musicaux';
 
 /**
  * Un morceau du catalogue. Même forme que la future table `tracks` de Supabase.
@@ -12,10 +12,10 @@ export type Morceau = {
   /** Année de sortie originale (null si inconnue). Sert aux thèmes décennies. */
   annee: number | null;
   /**
-   * Thèmes « films », « dessins animés », « jeux vidéo » du morceau.
+   * Thèmes attribués à la main : « films », « dessins-animes », styles (« style-rock »…).
    * Inutile d'y mettre « tous-styles » ni la décennie : ils sont déduits automatiquement.
    */
-  themes: ThemePrincipal[];
+  themes: ThemeAttribue[];
   /** Identifiant du clip YouTube, montré à la révélation (plus tard). */
   youtubeId?: string | null;
 };

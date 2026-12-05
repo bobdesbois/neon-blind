@@ -225,120 +225,129 @@
     ]
   },
   {
-    "deezerId": 3947010221,
-    "titre": "Still Alive",
-    "artiste": "Ellen McLain",
-    "annee": 2007,
+    "deezerId": 60840057,
+    "titre": "Smoke on the Water",
+    "artiste": "Deep Purple",
+    "annee": 1972,
     "themes": [
-      "jeux-video"
+      "style-rock"
     ]
   },
   {
-    "deezerId": 1046366092,
-    "titre": "Baba Yetu",
-    "artiste": "Christopher Tin",
-    "annee": 2005,
+    "deezerId": 88003859,
+    "titre": "Stairway to Heaven",
+    "artiste": "Led Zeppelin",
+    "annee": 1971,
     "themes": [
-      "jeux-video"
+      "style-rock"
     ]
   },
   {
-    "deezerId": 3627500332,
-    "titre": "Dragonborn",
-    "artiste": "Jeremy Soule",
-    "annee": 2011,
+    "deezerId": 92719900,
+    "titre": "Highway to Hell",
+    "artiste": "AC/DC",
+    "annee": 1979,
     "themes": [
-      "jeux-video"
+      "style-rock"
     ]
   },
   {
-    "deezerId": 3765726752,
-    "titre": "Sweden",
-    "artiste": "C418",
-    "annee": 2011,
+    "deezerId": 116914094,
+    "titre": "Another Brick in the Wall (Part 2)",
+    "artiste": "Pink Floyd",
+    "annee": 1979,
     "themes": [
-      "jeux-video"
+      "style-rock"
     ]
   },
   {
-    "deezerId": 998526552,
-    "titre": "One-Winged Angel",
-    "artiste": "Nobuo Uematsu",
-    "annee": 1997,
+    "deezerId": 69962764,
+    "titre": "Should I Stay or Should I Go",
+    "artiste": "The Clash",
+    "annee": 1982,
     "themes": [
-      "jeux-video"
+      "style-rock"
     ]
   },
   {
-    "deezerId": 413935242,
-    "titre": "Megalovania",
-    "artiste": "Toby Fox",
-    "annee": 2015,
+    "deezerId": 538660022,
+    "titre": "Livin’ on a Prayer",
+    "artiste": "Bon Jovi",
+    "annee": 1986,
     "themes": [
-      "jeux-video"
+      "style-rock"
     ]
   },
   {
-    "deezerId": 621152662,
-    "titre": "Snake Eater",
-    "artiste": "Cynthia Harrell",
+    "deezerId": 518458172,
+    "titre": "Sweet Child O’ Mine",
+    "artiste": "Guns N’ Roses",
+    "annee": 1987,
+    "themes": [
+      "style-rock"
+    ]
+  },
+  {
+    "deezerId": 1483825212,
+    "titre": "Enter Sandman",
+    "artiste": "Metallica",
+    "annee": 1991,
+    "themes": [
+      "style-rock"
+    ]
+  },
+  {
+    "deezerId": 952788,
+    "titre": "Zombie",
+    "artiste": "The Cranberries",
+    "annee": 1994,
+    "themes": [
+      "style-rock"
+    ]
+  },
+  {
+    "deezerId": 985745702,
+    "titre": "Wonderwall",
+    "artiste": "Oasis",
+    "annee": 1995,
+    "themes": [
+      "style-rock"
+    ]
+  },
+  {
+    "deezerId": 676183,
+    "titre": "In the End",
+    "artiste": "Linkin Park",
+    "annee": 2000,
+    "themes": [
+      "style-rock"
+    ]
+  },
+  {
+    "deezerId": 953097,
+    "titre": "Mr. Brightside",
+    "artiste": "The Killers",
     "annee": 2004,
     "themes": [
-      "jeux-video"
+      "style-rock"
     ]
   },
   {
-    "deezerId": 109701582,
-    "titre": "Warriors",
-    "artiste": "Imagine Dragons",
-    "annee": 2014,
-    "themes": [
-      "jeux-video"
-    ]
-  },
-  {
-    "deezerId": 3497475851,
-    "titre": "Legends Never Die",
-    "artiste": "Against The Current",
-    "annee": 2017,
-    "themes": [
-      "jeux-video"
-    ]
-  },
-  {
-    "deezerId": 4602681,
-    "titre": "Ezio’s Family",
-    "artiste": "Jesper Kyd",
-    "annee": 2009,
-    "themes": [
-      "jeux-video"
-    ]
-  },
-  {
-    "deezerId": 67770820,
-    "titre": "The Last of Us",
-    "artiste": "Gustavo Santaolalla",
+    "deezerId": 70322130,
+    "titre": "Do I Wanna Know?",
+    "artiste": "Arctic Monkeys",
     "annee": 2013,
     "themes": [
-      "jeux-video"
+      "style-rock"
     ]
   },
   {
-    "deezerId": 3905421581,
-    "titre": "BFG Division",
-    "artiste": "Mick Gordon",
-    "annee": 2016,
+    "deezerId": 1279728532,
+    "titre": "I Wanna Be Your Slave",
+    "artiste": "Måneskin",
+    "annee": 2021,
     "themes": [
-      "jeux-video"
-    ]
-  },
-  {
-    "deezerId": 2239340967,
-    "titre": "Halo",
-    "artiste": "Martin O’Donnell",
-    "annee": 2001,
-    "themes": [
-      "jeux-video"
+      "style-rock"
     ]
   },
   {
@@ -346,7 +355,9 @@
     "titre": "Bohemian Rhapsody",
     "artiste": "Queen",
     "annee": 1975,
-    "themes": []
+    "themes": [
+      "style-rock"
+    ]
   },
   {
     "deezerId": 884025,
@@ -360,7 +371,9 @@
     "titre": "Hotel California",
     "artiste": "Eagles",
     "annee": 1977,
-    "themes": []
+    "themes": [
+      "style-rock"
+    ]
   },
   {
     "deezerId": 72060062,
@@ -409,7 +422,9 @@
     "titre": "Smells Like Teen Spirit",
     "artiste": "Nirvana",
     "annee": 1991,
-    "themes": []
+    "themes": [
+      "style-rock"
+    ]
   },
   {
     "deezerId": 3133738,
@@ -451,13 +466,71 @@
     "titre": "Seven Nation Army",
     "artiste": "The White Stripes",
     "annee": 2003,
-    "themes": []
+    "themes": [
+      "style-rock"
+    ]
   },
   {
     "deezerId": 6297555,
     "titre": "Alors on danse",
     "artiste": "Stromae",
     "annee": 2009,
+    "themes": []
+  },
+  {
+    "deezerId": 15391618,
+    "titre": "Toxic",
+    "artiste": "Britney Spears",
+    "annee": 2003,
+    "themes": []
+  },
+  {
+    "deezerId": 2176852,
+    "titre": "Rehab",
+    "artiste": "Amy Winehouse",
+    "annee": 2006,
+    "themes": []
+  },
+  {
+    "deezerId": 925106,
+    "titre": "Umbrella",
+    "artiste": "Rihanna",
+    "annee": 2007,
+    "themes": []
+  },
+  {
+    "deezerId": 4601933,
+    "titre": "Bad Romance",
+    "artiste": "Lady Gaga",
+    "annee": 2009,
+    "themes": []
+  },
+  {
+    "deezerId": 8086126,
+    "titre": "Rolling in the Deep",
+    "artiste": "Adele",
+    "annee": 2010,
+    "themes": []
+  },
+  {
+    "deezerId": 701326562,
+    "titre": "Happy",
+    "artiste": "Pharrell Williams",
+    "annee": 2013,
+    "themes": []
+  },
+  {
+    "deezerId": 74427067,
+    "titre": "Dernière danse",
+    "artiste": "Indila",
+    "annee": 2013,
+    "themes": []
+  },
+  {
+    "deezerId": 908604612,
+    "titre": "Blinding Lights",
+    "artiste": "The Weeknd",
+    "annee": 2019,
     "themes": []
   },
   {
