@@ -1,0 +1,512 @@
+[
+  {
+    "deezerId": 576431,
+    "titre": "Eye of the Tiger",
+    "artiste": "Survivor",
+    "annee": 1982,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 139138743,
+    "titre": "Stayin’ Alive",
+    "artiste": "Bee Gees",
+    "annee": 1977,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 14552280,
+    "titre": "My Heart Will Go On",
+    "artiste": "Céline Dion",
+    "annee": 1997,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 7675403,
+    "titre": "I Will Always Love You",
+    "artiste": "Whitney Houston",
+    "annee": 1992,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 7675055,
+    "titre": "Take My Breath Away",
+    "artiste": "Berlin",
+    "annee": 1986,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 969252,
+    "titre": "Ghostbusters",
+    "artiste": "Ray Parker Jr.",
+    "annee": 1984,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 93592720,
+    "titre": "(I’ve Had) The Time of My Life",
+    "artiste": "Bill Medley & Jennifer Warnes",
+    "annee": 1987,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 62419007,
+    "titre": "Flashdance… What a Feeling",
+    "artiste": "Irene Cara",
+    "annee": 1983,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 134012978,
+    "titre": "Footloose",
+    "artiste": "Kenny Loggins",
+    "annee": 1984,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 3158150,
+    "titre": "Don’t You (Forget About Me)",
+    "artiste": "Simple Minds",
+    "annee": 1985,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 82715364,
+    "titre": "Skyfall",
+    "artiste": "Adele",
+    "annee": 2012,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 1109731,
+    "titre": "Lose Yourself",
+    "artiste": "Eminem",
+    "annee": 2002,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 561856742,
+    "titre": "Shallow",
+    "artiste": "Lady Gaga & Bradley Cooper",
+    "annee": 2018,
+    "themes": [
+      "films"
+    ]
+  },
+  {
+    "deezerId": 8134110,
+    "titre": "Les Chevaliers du Zodiaque",
+    "artiste": "Bernard Minet",
+    "annee": 1988,
+    "themes": [
+      "dessins-animes"
+    ]
+  },
+  {
+    "deezerId": 77387395,
+    "titre": "Goldorak",
+    "artiste": "Noam",
+    "annee": 1978,
+    "themes": [
+      "dessins-animes"
+    ]
+  },
+  {
+    "deezerId": 81670594,
+    "titre": "Les Mystérieuses Cités d’or",
+    "artiste": "Jacques Cardona",
+    "annee": 1983,
+    "themes": [
+      "dessins-animes"
+    ]
+  },
+  {
+    "deezerId": 81670580,
+    "titre": "Inspecteur Gadget",
+    "artiste": "Jacques Cardona",
+    "annee": 1983,
+    "themes": [
+      "dessins-animes"
+    ]
+  },
+  {
+    "deezerId": 97642098,
+    "titre": "Dragon Ball Z",
+    "artiste": "Bernard Minet",
+    "annee": 1990,
+    "themes": [
+      "dessins-animes"
+    ]
+  },
+  {
+    "deezerId": 3117858,
+    "titre": "L’histoire de la vie",
+    "artiste": "Debbie Davis",
+    "annee": 1994,
+    "themes": [
+      "dessins-animes"
+    ]
+  },
+  {
+    "deezerId": 130861654,
+    "titre": "Candy",
+    "artiste": "Dorothée",
+    "annee": 1983,
+    "themes": [
+      "dessins-animes"
+    ]
+  },
+  {
+    "deezerId": 38892081,
+    "titre": "Albator 78",
+    "artiste": "Éric Charden",
+    "annee": 1980,
+    "themes": [
+      "dessins-animes"
+    ]
+  },
+  {
+    "deezerId": 81670602,
+    "titre": "Ulysse 31",
+    "artiste": "Lionel Leroy",
+    "annee": 1981,
+    "themes": [
+      "dessins-animes"
+    ]
+  },
+  {
+    "deezerId": 4588774,
+    "titre": "Sous l’océan",
+    "artiste": "Henri Salvador",
+    "annee": 1990,
+    "themes": [
+      "dessins-animes"
+    ]
+  },
+  {
+    "deezerId": 4588779,
+    "titre": "Ce rêve bleu",
+    "artiste": "Karine Costa & Paul Manoury",
+    "annee": 1992,
+    "themes": [
+      "dessins-animes"
+    ]
+  },
+  {
+    "deezerId": 72427143,
+    "titre": "Libérée, délivrée",
+    "artiste": "Anaïs Delva",
+    "annee": 2013,
+    "themes": [
+      "dessins-animes"
+    ]
+  },
+  {
+    "deezerId": 3947010221,
+    "titre": "Still Alive",
+    "artiste": "Ellen McLain",
+    "annee": 2007,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 1046366092,
+    "titre": "Baba Yetu",
+    "artiste": "Christopher Tin",
+    "annee": 2005,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 3627500332,
+    "titre": "Dragonborn",
+    "artiste": "Jeremy Soule",
+    "annee": 2011,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 3765726752,
+    "titre": "Sweden",
+    "artiste": "C418",
+    "annee": 2011,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 998526552,
+    "titre": "One-Winged Angel",
+    "artiste": "Nobuo Uematsu",
+    "annee": 1997,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 413935242,
+    "titre": "Megalovania",
+    "artiste": "Toby Fox",
+    "annee": 2015,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 621152662,
+    "titre": "Snake Eater",
+    "artiste": "Cynthia Harrell",
+    "annee": 2004,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 109701582,
+    "titre": "Warriors",
+    "artiste": "Imagine Dragons",
+    "annee": 2014,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 3497475851,
+    "titre": "Legends Never Die",
+    "artiste": "Against The Current",
+    "annee": 2017,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 4602681,
+    "titre": "Ezio’s Family",
+    "artiste": "Jesper Kyd",
+    "annee": 2009,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 67770820,
+    "titre": "The Last of Us",
+    "artiste": "Gustavo Santaolalla",
+    "annee": 2013,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 3905421581,
+    "titre": "BFG Division",
+    "artiste": "Mick Gordon",
+    "annee": 2016,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 2239340967,
+    "titre": "Halo",
+    "artiste": "Martin O’Donnell",
+    "annee": 2001,
+    "themes": [
+      "jeux-video"
+    ]
+  },
+  {
+    "deezerId": 4091937401,
+    "titre": "Bohemian Rhapsody",
+    "artiste": "Queen",
+    "annee": 1975,
+    "themes": []
+  },
+  {
+    "deezerId": 884025,
+    "titre": "Dancing Queen",
+    "artiste": "ABBA",
+    "annee": 1976,
+    "themes": []
+  },
+  {
+    "deezerId": 426703682,
+    "titre": "Hotel California",
+    "artiste": "Eagles",
+    "annee": 1977,
+    "themes": []
+  },
+  {
+    "deezerId": 72060062,
+    "titre": "Le Freak",
+    "artiste": "Chic",
+    "annee": 1978,
+    "themes": []
+  },
+  {
+    "deezerId": 793796,
+    "titre": "Alexandrie Alexandra",
+    "artiste": "Claude François",
+    "annee": 1977,
+    "themes": []
+  },
+  {
+    "deezerId": 831313,
+    "titre": "Billie Jean",
+    "artiste": "Michael Jackson",
+    "annee": 1982,
+    "themes": []
+  },
+  {
+    "deezerId": 664107,
+    "titre": "Take On Me",
+    "artiste": "a-ha",
+    "annee": 1985,
+    "themes": []
+  },
+  {
+    "deezerId": 1079668,
+    "titre": "Africa",
+    "artiste": "Toto",
+    "annee": 1982,
+    "themes": []
+  },
+  {
+    "deezerId": 4108057,
+    "titre": "Les Démons de minuit",
+    "artiste": "Images",
+    "annee": 1986,
+    "themes": []
+  },
+  {
+    "deezerId": 13791930,
+    "titre": "Smells Like Teen Spirit",
+    "artiste": "Nirvana",
+    "annee": 1991,
+    "themes": []
+  },
+  {
+    "deezerId": 3133738,
+    "titre": "Wannabe",
+    "artiste": "Spice Girls",
+    "annee": 1996,
+    "themes": []
+  },
+  {
+    "deezerId": 3129775,
+    "titre": "Around the World",
+    "artiste": "Daft Punk",
+    "annee": 1997,
+    "themes": []
+  },
+  {
+    "deezerId": 921379,
+    "titre": "Allumer le feu",
+    "artiste": "Johnny Hallyday",
+    "annee": 1998,
+    "themes": []
+  },
+  {
+    "deezerId": 609244,
+    "titre": "Crazy in Love",
+    "artiste": "Beyoncé",
+    "annee": 2003,
+    "themes": []
+  },
+  {
+    "deezerId": 628266,
+    "titre": "Hey Ya!",
+    "artiste": "OutKast",
+    "annee": 2003,
+    "themes": []
+  },
+  {
+    "deezerId": 1153182282,
+    "titre": "Seven Nation Army",
+    "artiste": "The White Stripes",
+    "annee": 2003,
+    "themes": []
+  },
+  {
+    "deezerId": 6297555,
+    "titre": "Alors on danse",
+    "artiste": "Stromae",
+    "annee": 2009,
+    "themes": []
+  },
+  {
+    "deezerId": 66609426,
+    "titre": "Get Lucky",
+    "artiste": "Daft Punk",
+    "annee": 2013,
+    "themes": []
+  },
+  {
+    "deezerId": 92734438,
+    "titre": "Uptown Funk",
+    "artiste": "Mark Ronson & Bruno Mars",
+    "annee": 2014,
+    "themes": []
+  },
+  {
+    "deezerId": 623698142,
+    "titre": "Despacito",
+    "artiste": "Luis Fonsi",
+    "annee": 2017,
+    "themes": []
+  },
+  {
+    "deezerId": 1124841682,
+    "titre": "Levitating",
+    "artiste": "Dua Lipa",
+    "annee": 2020,
+    "themes": []
+  },
+  {
+    "deezerId": 1409072752,
+    "titre": "Bad Habits",
+    "artiste": "Ed Sheeran",
+    "annee": 2021,
+    "themes": []
+  },
+  {
+    "deezerId": 1703487577,
+    "titre": "As It Was",
+    "artiste": "Harry Styles",
+    "annee": 2022,
+    "themes": []
+  },
+  {
+    "deezerId": 2105158337,
+    "titre": "Flowers",
+    "artiste": "Miley Cyrus",
+    "annee": 2023,
+    "themes": []
+  }
+]
