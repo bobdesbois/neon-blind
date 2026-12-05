@@ -17,7 +17,7 @@ La maquette de référence du style néon est **`docs/design/maquette-neon.png`*
   - `apps/join` — mini-page statique des liens d'invitation (GitHub Pages).
   - `packages/shared` — types, règles du jeu, calcul des points, format des messages temps réel. **Toute règle de jeu vit ici**, jamais dupliquée.
   - `supabase/` — migrations SQL, fonctions Postgres (RPC), politiques RLS, Edge Functions.
-- **Supabase** (plan gratuit) : Auth, base Postgres, Realtime (Broadcast + Presence), Edge Functions, pg_cron. **Pas d'autre serveur.**
+- **Supabase** (plan gratuit) : Auth, base Postgres, Realtime (Broadcast + Presence), Edge Functions, pg_cron. **Pas d'autre serveur.** Projet **en ligne dédié** à Néon Blind (pas de Supabase local, pas de Docker) : c'est une vraie base, ne jamais lancer de commande qui efface les données sans l'accord de Thomas.
 - **Audio** : extraits 30 s de l'**API Deezer** uniquement. **Clip** : YouTube, affiché seulement à la révélation.
 
 ## Règles impératives
@@ -26,7 +26,7 @@ La maquette de référence du style néon est **`docs/design/maquette-neon.png`*
 3. **YouTube** : ne jamais masquer, recouvrir ou réduire le lecteur (taille min. 200×200 px). Pendant l'écoute, l'audio vient de Deezer ; le clip YouTube n'apparaît qu'à la révélation, en entier.
 4. **Deezer** : ne pas stocker les fichiers MP3. Les URL d'extrait expirent : toujours les récupérer à la volée via l'ID Deezer (proxy en Edge Function si besoin de CORS).
 5. **Anti-triche** : la bonne réponse n'est jamais envoyée aux téléphones avant la révélation. Les réponses et les points sont validés côté base (fonctions Postgres, horloge serveur).
-6. **Secrets** : clés dans `.env` (jamais commité). Seule la clé `anon` de Supabase va dans l'app ; la clé `service_role` reste côté serveur.
+6. **Secrets** : clés dans `.env` (jamais commité ; modèle dans `apps/mobile/.env.example`). Seule la clé publique de Supabase (`sb_publishable_…`, ex-`anon`) va dans l'app ; la clé secrète (`sb_secret_…`, ex-`service_role`) et le mot de passe de la base restent hors du projet.
 7. Textes de l'interface **en français**, centralisés pour permettre une traduction plus tard.
 8. Respecter le style néon de la maquette (voir `docs/specs.md` §9).
 
@@ -41,7 +41,12 @@ Toutes se lancent **à la racine** du projet.
 - `npm run build --workspace=@neon-blind/tv` — construit la page TV pour la mise en ligne (`apps/tv/dist`)
 - `cd apps/mobile && npx expo install <paquet>` — ajoute une bibliothèque à l'app, en version compatible Expo
 - `cd apps/mobile && npx expo-doctor` — diagnostic de l'app Expo
-- `npx supabase start` / `npx supabase db reset` — base locale (étape 2 ; nécessite Docker ou Podman)
+- Supabase (outil relié au projet en ligne `neon-blind`, ref `sjvescjjebjxsnatpmuy` ; **sans `--remote`, les commandes visent une base locale qui n'existe pas**) :
+  - `npx supabase migration new <nom>` — crée un fichier SQL vide dans `supabase/migrations/`
+  - `npx supabase migration list --remote` — migrations déjà appliquées en ligne (lecture seule)
+  - `npx supabase db push --remote --dry-run` puis `npx supabase db push --remote` — envoie les nouvelles migrations à la base en ligne (dire à Thomas ce qu'elles font avant)
+  - `npx supabase gen types --remote > apps/mobile/src/supabase/types-base.ts` — régénère les types TypeScript de la base
+  - Ne **jamais** lancer `npx supabase db reset --remote` (efface toute la base en ligne) sans l'accord explicite de Thomas.
 - `git push` — sauvegarde les commits sur GitHub (dépôt **privé** https://github.com/bobdesbois/neon-blind ; à passer en public, ou doubler d'un dépôt public pour les pages, à l'étape 4 car GitHub Pages gratuit exige un dépôt public)
 
 ## Repères techniques (étape 0)

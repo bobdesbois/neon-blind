@@ -107,7 +107,7 @@ Référence : `docs/design/maquette-neon.png`.
 ## 11. Feuille de route
 | Étape | Contenu | Test |
 |---|---|---|
-| 0 | Monorepo, Expo, page TV vide, Supabase local, thème néon de base | L'app s'ouvre dans Expo Go |
+| 0 | Monorepo, Expo, page TV vide, thème néon de base | L'app s'ouvre dans Expo Go |
 | 1 | **Solo** : catalogue de test (≈ 50 titres), manche complète, points, résultats | Jouer 10 manches sur le téléphone |
 | 2 | Comptes Supabase, profil (pays/région), stats perso | Créer un profil, voir ses stats |
 | 3 | **En ligne** : salons privés/publics, attente 20 s, synchro, anti-triche | 2 téléphones dans le même salon |
@@ -117,6 +117,8 @@ Référence : `docs/design/maquette-neon.png`.
 | 7 | Catalogue complet par thème, finitions, publication | — |
 
 ### Avancement
-- **Étape 0 — terminée.** Supabase en local reporté à l'étape 2.
+- **Étape 0 — terminée.**
+
+> Décision du 5/12/2026 : pas de Supabase en local. On utilise un **projet Supabase en ligne dédié** (plan gratuit), relié au dépôt par l'outil `npx supabase` ; la structure de la base reste versionnée dans `supabase/migrations/`. Un second projet séparé sera créé pour la publication.
 - **Étape 1 — terminée le 5/12/2026.** Partie express et Solo avec réglages (durée d'écoute 5 à 30 s par pas de 5, 5 / 10 / 15 / 20 manches), chrono au vrai démarrage du son, révélation avec pochette d'album, écran Résultats. Catalogue de test : 71 morceaux.
   - Reste en suspens : clip YouTube à la révélation (reporté, pochette seule pour l'instant) ; années 2020 injouables (5 morceaux seulement) ; autres styles que Rock à ajouter ; réglages non mémorisés d'une partie à l'autre (avec le profil, étape 2) ; valeurs [À valider] du barème et de la révélation.
