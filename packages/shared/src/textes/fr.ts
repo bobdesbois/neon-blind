@@ -82,6 +82,12 @@ export const fr = {
     cetait: 'C’était…',
     mancheSuivante: 'Manche suivante…',
     dernierResultat: 'Résultats…',
+    erreurConnexion: {
+      titre: 'Pas de musique…',
+      message: 'Impossible de charger les extraits. Vérifie ta connexion internet, puis réessaie.',
+      reessayer: 'Réessayer',
+      accueil: 'Retour à l’accueil',
+    },
     quitter: {
       bouton: 'Quitter la partie',
       titre: 'Quitter la partie ?',

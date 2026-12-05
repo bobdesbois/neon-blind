@@ -115,3 +115,8 @@ Référence : `docs/design/maquette-neon.png`.
 | 5 | **TV** : recopie d'écran, puis Web Receiver Cast, puis AirPlay second écran | Partie sur la TV avec 2 télécommandes |
 | 6 | Classements hebdo/mensuels région/pays/monde + pg_cron | Remise à zéro simulée |
 | 7 | Catalogue complet par thème, finitions, publication | — |
+
+### Avancement
+- **Étape 0 — terminée.** Supabase en local reporté à l'étape 2.
+- **Étape 1 — terminée le 5/12/2026.** Partie express et Solo avec réglages (durée d'écoute 5 à 30 s par pas de 5, 5 / 10 / 15 / 20 manches), chrono au vrai démarrage du son, révélation avec pochette d'album, écran Résultats. Catalogue de test : 71 morceaux.
+  - Reste en suspens : clip YouTube à la révélation (reporté, pochette seule pour l'instant) ; années 2020 injouables (5 morceaux seulement) ; autres styles que Rock à ajouter ; réglages non mémorisés d'une partie à l'autre (avec le profil, étape 2) ; valeurs [À valider] du barème et de la révélation.

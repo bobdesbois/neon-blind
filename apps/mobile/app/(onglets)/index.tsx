@@ -22,6 +22,7 @@ import { CarteTheme } from '@/src/composants/CarteTheme';
 import { FondNeon } from '@/src/composants/FondNeon';
 import { TitreNeon } from '@/src/composants/TitreNeon';
 import { icones } from '@/src/icones';
+import { useNavigationUnique } from '@/src/navigation/useNavigationUnique';
 
 const THEMES_DECENNIES = DECENNIES.map((annee) => `decennie-${annee}` as const);
 const THEMES_STYLES = STYLES.map((style) => `style-${style}` as const);
@@ -35,6 +36,8 @@ const THEMES_JOUABLES: ReadonlySet<ThemeId> = new Set(THEMES.filter((t) => theme
  */
 export default function EcranAccueil() {
   const [themeChoisi, setThemeChoisi] = useState<ThemeId>('tous-styles');
+  // Un seul écran ouvert, même si on appuie plusieurs fois sur un bouton.
+  const unique = useNavigationUnique();
 
   const detailPartieExpress = textes.accueil.partieExpressDetail(
     NOMBRE_MANCHES.defaut,
@@ -91,7 +94,7 @@ export default function EcranAccueil() {
             titre={textes.accueil.partieExpress}
             detail={detailPartieExpress}
             icone={icones.jouer}
-            onPress={() => router.push({ pathname: '/partie', params: { theme: themeChoisi } })}
+            onPress={unique(() => router.push({ pathname: '/partie', params: { theme: themeChoisi } }))}
           />
 
           <View style={styles.section}>
@@ -100,7 +103,7 @@ export default function EcranAccueil() {
               <BoutonSecondaire
                 titre={textes.accueil.solo}
                 icone={icones.solo}
-                onPress={() => router.push({ pathname: '/reglages', params: { theme: themeChoisi } })}
+                onPress={unique(() => router.push({ pathname: '/reglages', params: { theme: themeChoisi } }))}
                 style={styles.mode}
               />
               <BoutonSecondaire titre={textes.accueil.local} icone={icones.local} style={styles.mode} />

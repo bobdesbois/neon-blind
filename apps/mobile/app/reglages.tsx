@@ -6,9 +6,6 @@ import {
   manchesMax,
   NOMBRE_MANCHES,
   textes,
-  type ThemeId,
-  THEMES,
-  themeJouable,
 } from '@neon-blind/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
@@ -23,13 +20,9 @@ import { FondNeon } from '@/src/composants/FondNeon';
 import { PastilleNeon } from '@/src/composants/PastilleNeon';
 import { TitreNeon } from '@/src/composants/TitreNeon';
 import { iconeDuTheme, icones } from '@/src/icones';
+import { useNavigationUnique } from '@/src/navigation/useNavigationUnique';
+import { themeValide } from '@/src/partie/parametres';
 import { polices } from '@/src/polices';
-
-/** Thème reçu dans l'adresse de l'écran : s'il est inconnu ou injouable, on prend « Tous styles ». */
-function themeValide(valeur: string | undefined): ThemeId {
-  const theme = THEMES.find((t) => t === valeur);
-  return theme && themeJouable(CATALOGUE_TEST, theme) ? theme : 'tous-styles';
-}
 
 /** Réglages d'une partie Solo (bouton « Solo » de l'accueil) : durée d'écoute et nombre de manches. */
 export default function EcranReglages() {
@@ -43,12 +36,15 @@ export default function EcranReglages() {
   const [nombreManches, setNombreManches] = useState<number>(NOMBRE_MANCHES.defaut);
   const manchesGrisees = NOMBRE_MANCHES.choix.some((n) => n > max);
 
-  const lancer = () =>
+  // Un seul changement d'écran, même si on appuie plusieurs fois.
+  const unique = useNavigationUnique();
+  const lancer = unique(() =>
     // « replace » : en quittant la partie, on revient à l'accueil (pas à ces réglages).
     router.replace({
       pathname: '/partie',
       params: { theme, manches: String(nombreManches), duree: String(dureeEcouteS) },
-    });
+    }),
+  );
 
   return (
     <FondNeon>
@@ -62,7 +58,7 @@ export default function EcranReglages() {
               <Text style={styles.nomTheme}>{nomTheme}</Text>
               <Text style={styles.detail}>{t.extraitsDisponibles(max)}</Text>
             </View>
-            <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button">
+            <Pressable onPress={unique(() => router.back())} hitSlop={10} accessibilityRole="button">
               <Text style={styles.lien}>{t.changerTheme}</Text>
             </Pressable>
           </CarteNeon>

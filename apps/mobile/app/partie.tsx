@@ -1,18 +1,14 @@
 import {
-  CATALOGUE_TEST,
   couleurs,
   DUREE_ECOUTE_S,
   espacements,
   NOMBRE_MANCHES,
   scorePartie,
   textes,
-  type ThemeId,
-  THEMES,
-  themeJouable,
 } from '@neon-blind/shared';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Alert, BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -22,23 +18,14 @@ import { ChronoCirculaire } from '@/src/composants/partie/ChronoCirculaire';
 import { EnTetePartie } from '@/src/composants/partie/EnTetePartie';
 import { GrilleChoix } from '@/src/composants/partie/GrilleChoix';
 import { OndeSonore } from '@/src/composants/partie/OndeSonore';
+import { PanneauErreur } from '@/src/composants/partie/PanneauErreur';
 import { couleurRevelation, PanneauRevelation } from '@/src/composants/partie/PanneauRevelation';
 import { PochetteRevelee } from '@/src/composants/partie/PochetteRevelee';
 import { EcranResultats } from '@/src/composants/resultats/EcranResultats';
 import { usePartieSolo } from '@/src/partie/usePartieSolo';
+import { useNavigationUnique } from '@/src/navigation/useNavigationUnique';
+import { nombreOuDefaut, themeValide } from '@/src/partie/parametres';
 import { polices } from '@/src/polices';
-
-/** Thème reçu dans l'adresse de l'écran : s'il est inconnu ou injouable, on prend « Tous styles ». */
-function themeValide(valeur: string | undefined): ThemeId {
-  const theme = THEMES.find((t) => t === valeur);
-  return theme && themeJouable(CATALOGUE_TEST, theme) ? theme : 'tous-styles';
-}
-
-/** Nombre reçu dans l'adresse de l'écran, ou la valeur par défaut s'il est absent ou invalide. */
-function nombreOuDefaut(valeur: string | undefined, defaut: number): number {
-  const nombre = Number(valeur);
-  return valeur && Number.isInteger(nombre) && nombre > 0 ? nombre : defaut;
-}
 
 /** Écran de jeu d'une partie Solo (Partie express) : écoute, réponses, révélation, puis Résultats. */
 export default function EcranPartie() {
@@ -50,27 +37,34 @@ export default function EcranPartie() {
   // L'écran ne s'éteint pas pendant la partie.
   useKeepAwake();
 
-  const { partie, manche, musiqueEnCours, pochette, pochettes, choisirTitre, choisirArtiste, rejouer } =
-    usePartieSolo({
-      theme,
-      nombreManches: nombreOuDefaut(parametres.manches, NOMBRE_MANCHES.defaut),
-      dureeEcouteS: nombreOuDefaut(parametres.duree, DUREE_ECOUTE_S.defaut),
-    });
+  const solo = usePartieSolo({
+    theme,
+    nombreManches: nombreOuDefaut(parametres.manches, NOMBRE_MANCHES.defaut),
+    dureeEcouteS: nombreOuDefaut(parametres.duree, DUREE_ECOUTE_S.defaut),
+  });
+  const { partie, manche, connexionPerdue, musiqueEnCours, pochette, pochettes } = solo;
+  const { choisirTitre, choisirArtiste, rejouer } = solo;
   const { phase } = partie;
   const terminee = phase === 'terminee';
+  /** Plus aucune manche jouable : extraits impossibles à charger (connexion ?). */
+  const enErreur = connexionPerdue || partie.manches.length === 0;
+
+  /** Retour à l'accueil, une seule fois même si on appuie plusieurs fois. */
+  const unique = useNavigationUnique();
+  const retourAccueil = useMemo(() => unique(() => router.back()), [unique]);
 
   /** Demande confirmation avant de quitter une partie en cours. */
   const demanderQuitter = useCallback(() => {
-    if (terminee) {
-      router.back();
+    if (terminee || enErreur) {
+      retourAccueil();
       return;
     }
     const t = textes.partie.quitter;
     Alert.alert(t.titre, t.message, [
       { text: t.annuler, style: 'cancel' },
-      { text: t.confirmer, style: 'destructive', onPress: () => router.back() },
+      { text: t.confirmer, style: 'destructive', onPress: retourAccueil },
     ]);
-  }, [terminee]);
+  }, [terminee, enErreur, retourAccueil]);
 
   // Bouton « retour » d'Android : même confirmation que la croix.
   useFocusEffect(
@@ -87,9 +81,11 @@ export default function EcranPartie() {
     <FondNeon>
       <SafeAreaView style={styles.zoneSure}>
         {/* Nouvelle vue (remise en haut) à chaque passage entre le jeu et les Résultats. */}
-        <ScrollView key={terminee ? 'resultats' : 'jeu'} contentContainerStyle={styles.contenu}>
-          {terminee || !manche ? (
-            <EcranResultats partie={partie} pochettes={pochettes} onRejouer={rejouer} onAccueil={() => router.back()} />
+        <ScrollView key={enErreur ? 'erreur' : terminee ? 'resultats' : 'jeu'} contentContainerStyle={styles.contenu}>
+          {enErreur ? (
+            <PanneauErreur onReessayer={rejouer} onAccueil={retourAccueil} />
+          ) : terminee || !manche ? (
+            <EcranResultats partie={partie} pochettes={pochettes} onRejouer={rejouer} onAccueil={retourAccueil} />
           ) : (
             <>
               <EnTetePartie

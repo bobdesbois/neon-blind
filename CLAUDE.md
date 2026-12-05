@@ -37,6 +37,7 @@ Toutes se lancent **à la racine** du projet.
 - `npm run tv` — lance la page TV sur http://localhost:5173 (l'adresse « Network » marche depuis le téléphone ou la TV)
 - `npm run typecheck` — vérifie TypeScript dans tous les projets
 - `npm test` — lance les tests automatiques (Vitest) des règles du jeu (`packages/shared/src/*.test.ts`)
+- `npm run catalogue` — réimporte le catalogue de test depuis l'API Deezer : lit la sélection `scripts/catalogue/selection-test.ts`, écrit `packages/shared/src/donnees/catalogue-test.json` (puis relancer `npm test`)
 - `npm run build --workspace=@neon-blind/tv` — construit la page TV pour la mise en ligne (`apps/tv/dist`)
 - `cd apps/mobile && npx expo install <paquet>` — ajoute une bibliothèque à l'app, en version compatible Expo
 - `cd apps/mobile && npx expo-doctor` — diagnostic de l'app Expo
@@ -50,3 +51,14 @@ Toutes se lancent **à la racine** du projet.
 - **Expo Go ne contient pas `react-native-google-cast`** : l'installer seulement à l'étape 5, avec une version de développement compilée par EAS Build.
 - `npm audit` signale 3 failles « modérées » (`minimatch`, via un outil d'Expo côté PC) : ne **pas** lancer `npm audit fix --force`, qui rétrograderait Expo.
 - Avant de valider un changement visuel, faire vérifier Thomas sur son téléphone, puis commiter.
+- TypeScript refuse les variables, imports et paramètres inutilisés (`noUnusedLocals`, `noUnusedParameters`).
+
+## Repères techniques (étape 1 : Solo)
+- **Règles d'une partie** : `packages/shared/src/partie.ts`, fonctions pures (état → nouvel état), heures fournies par l'appelant ; l'artiste est demandé après toute réponse au titre, juste ou fausse. Tests à côté (`*.test.ts`, alea à graine `creerAlea`).
+- **Catalogue de test** : `CATALOGUE_TEST` (71 morceaux, `deezerId` + titre/artiste/année/thèmes, pas d'audio). Un thème n'est jouable qu'avec ≥ 10 morceaux et ≥ 4 artistes (`themeJouable`) ; les années 2020 ne le sont pas encore (5 morceaux).
+- **Son** : `apps/mobile/src/audio/` — `deezer.ts` (une requête `/track/{id}` donne l'extrait ET la pochette), `useLecteurExtrait.ts` (expo-audio : charge, précharge la manche suivante, repère le vrai démarrage pour lancer le chrono ; un démarrage n'est accepté que si la position est < 3 s, pour ignorer l'état périmé de l'extrait précédent).
+- **Chef d'orchestre Solo** : `src/partie/usePartieSolo.ts` (préparation → écoute → révélation 8 s → manche suivante ; extrait indisponible remplacé ; 3 échecs d'affilée = partie stoppée « vérifie ta connexion »).
+- **Écrans** : `app/partie.tsx` (jeu + Résultats, paramètres d'adresse `theme`, `manches`, `duree` lus via `src/partie/parametres.ts`), `app/reglages.tsx` (bouton Solo). Composants dans `src/composants/partie/` et `src/composants/resultats/`.
+- **Skia 2.14** : un tracé se construit avec `Skia.PathBuilder.Make()…build()` (plus de `path.addArc` direct).
+- **Images** : `expo-image` (cache + `Image.prefetch` pour les pochettes).
+- **Boutons qui changent d'écran** : toujours passer par `useNavigationUnique()` (`src/navigation/`), sinon un double appui empile plusieurs fois le même écran.

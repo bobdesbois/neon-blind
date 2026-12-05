@@ -14,12 +14,17 @@ import {
   terminerEcoute,
 } from '@neon-blind/shared';
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLecteurExtrait } from '@/src/audio/useLecteurExtrait';
 
 /** En Solo, une fois qu'il n'y a plus rien à répondre, on passe à la révélation après ce court délai. */
 const DELAI_APRES_DERNIERE_REPONSE_MS = 1500;
+/**
+ * Après autant d'extraits impossibles à jouer d'affilée, on arrête la partie :
+ * c'est sûrement la connexion (et on évite de bombarder Deezer de demandes).
+ */
+const ECHECS_MAX_D_AFFILEE = 3;
 
 function vibrer(juste: boolean) {
   Haptics.notificationAsync(
@@ -45,9 +50,15 @@ export function usePartieSolo({ theme, nombreManches, dureeEcouteS }: ReglagesPa
     [theme, nombreManches, dureeEcouteS],
   );
   const [partie, setPartie] = useState<Partie>(creer);
+  /** Vrai quand trop d'extraits ont échoué d'affilée : la partie est stoppée. */
+  const [connexionPerdue, setConnexionPerdue] = useState(false);
+  const echecsDAffilee = useRef(0);
 
   const lecteur = useLecteurExtrait({
-    onDemarrage: (debutMs) => setPartie((p) => demarrerEcoute(p, debutMs)),
+    onDemarrage: (debutMs) => {
+      echecsDAffilee.current = 0;
+      setPartie((p) => demarrerEcoute(p, debutMs));
+    },
   });
   const { charger, precharger, jouer, mettreEnPause, etat: etatLecteur, pochettes } = lecteur;
 
@@ -72,10 +83,15 @@ export function usePartieSolo({ theme, nombreManches, dureeEcouteS }: ReglagesPa
   }, [phase, etatLecteur, jouer]);
 
   // Extrait indisponible : on le remplace par un autre morceau du thème.
+  // Trop d'échecs d'affilée : on s'arrête (problème de connexion).
   useEffect(() => {
-    if (phase === 'preparation' && etatLecteur === 'erreur') {
-      setPartie((p) => remplacerMorceauCourant(p, CATALOGUE_TEST, Math.random));
+    if (phase !== 'preparation' || etatLecteur !== 'erreur') return;
+    echecsDAffilee.current += 1;
+    if (echecsDAffilee.current >= ECHECS_MAX_D_AFFILEE) {
+      setConnexionPerdue(true);
+      return;
     }
+    setPartie((p) => remplacerMorceauCourant(p, CATALOGUE_TEST, Math.random));
   }, [phase, etatLecteur]);
 
   // 2. Écoute : fin du chrono, ou fin anticipée quand il n'y a plus rien à répondre.
@@ -115,11 +131,17 @@ export function usePartieSolo({ theme, nombreManches, dureeEcouteS }: ReglagesPa
     setPartie((p) => repondreArtiste(p, choix, maintenant));
   };
 
-  const rejouer = () => setPartie(creer());
+  const rejouer = () => {
+    echecsDAffilee.current = 0;
+    setConnexionPerdue(false);
+    setPartie(creer());
+  };
 
   return {
     partie,
     manche,
+    /** Les extraits ne se chargent plus (connexion ?) : la partie est stoppée, on peut réessayer. */
+    connexionPerdue,
     /** Vrai pendant que la musique joue (pour animer l'onde). */
     musiqueEnCours: etatLecteur === 'lecture',
     /** Pochette de l'album de la manche en cours (à montrer seulement à la révélation). */
