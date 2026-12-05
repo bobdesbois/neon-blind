@@ -70,14 +70,31 @@ export const fr = {
       confirmer: 'Quitter',
       annuler: 'Continuer',
     },
-    fin: {
-      titre: 'Partie terminée',
-      score: 'Score',
-      titres: (trouves: number, total: number) => `Titres trouvés : ${trouves} / ${total}`,
-      artistes: (trouves: number) => `Artistes trouvés : ${trouves}`,
-      rejouer: 'Rejouer',
-      accueil: 'Retour à l’accueil',
+  },
+
+  resultats: {
+    titre: 'Résultats',
+    /** Ex. « Partie express · Films ». */
+    surtitre: (theme: string) => `Partie express · ${theme}`,
+    scoreFinal: 'Score final',
+    /** Petit mot selon la part de titres trouvés. */
+    appreciations: {
+      parfait: 'Sans faute !',
+      excellent: 'Excellent !',
+      bien: 'Bien joué !',
+      moyen: 'Pas mal…',
+      zero: 'Aïe… On retente ?',
     },
+    tuileTitres: 'Titres',
+    tuileArtistes: 'Artistes',
+    tuileVitesse: 'Bonus vitesse',
+    /** Ex. « Temps moyen pour trouver un titre : 3,2 s ». */
+    tempsMoyen: (secondes: string) => `Temps moyen pour trouver un titre : ${secondes} s`,
+    releve: 'Ton relevé des manches',
+    puceTitre: 'Titre',
+    puceArtiste: 'Artiste',
+    rejouer: 'Rejouer',
+    accueil: 'Retour à l’accueil',
   },
 
   introuvable: {

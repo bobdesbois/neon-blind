@@ -228,6 +228,8 @@ describe('partie complète', () => {
       artistesTrouves: 5,
       tempsMoyenTitreMs: 3000,
       cumulTempsJustesMs: 5 * (3000 + 6000),
+      // Titre : 900 − 500 de base ; artiste : 400 − 250 de base.
+      bonusVitesse: 5 * (400 + 150),
     });
   });
 

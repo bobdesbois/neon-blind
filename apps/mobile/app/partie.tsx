@@ -2,7 +2,6 @@ import {
   CATALOGUE_TEST,
   couleurs,
   espacements,
-  resumerPartie,
   scorePartie,
   textes,
   type ThemeId,
@@ -21,9 +20,9 @@ import { ChronoCirculaire } from '@/src/composants/partie/ChronoCirculaire';
 import { EnTetePartie } from '@/src/composants/partie/EnTetePartie';
 import { GrilleChoix } from '@/src/composants/partie/GrilleChoix';
 import { OndeSonore } from '@/src/composants/partie/OndeSonore';
-import { PanneauFin } from '@/src/composants/partie/PanneauFin';
 import { couleurRevelation, PanneauRevelation } from '@/src/composants/partie/PanneauRevelation';
 import { PochetteRevelee } from '@/src/composants/partie/PochetteRevelee';
+import { EcranResultats } from '@/src/composants/resultats/EcranResultats';
 import { usePartieSolo } from '@/src/partie/usePartieSolo';
 import { polices } from '@/src/polices';
 
@@ -33,7 +32,7 @@ function themeValide(valeur: string | undefined): ThemeId {
   return theme && themeJouable(CATALOGUE_TEST, theme) ? theme : 'tous-styles';
 }
 
-/** Écran de jeu d'une partie Solo (Partie express) : écoute, réponses, révélation, puis fin de partie. */
+/** Écran de jeu d'une partie Solo (Partie express) : écoute, réponses, révélation, puis Résultats. */
 export default function EcranPartie() {
   const { theme: parametreTheme } = useLocalSearchParams<{ theme?: string }>();
   const theme = themeValide(parametreTheme);
@@ -41,7 +40,7 @@ export default function EcranPartie() {
   // L'écran ne s'éteint pas pendant la partie.
   useKeepAwake();
 
-  const { partie, manche, musiqueEnCours, pochette, choisirTitre, choisirArtiste, rejouer } =
+  const { partie, manche, musiqueEnCours, pochette, pochettes, choisirTitre, choisirArtiste, rejouer } =
     usePartieSolo(theme);
   const { phase } = partie;
   const terminee = phase === 'terminee';
@@ -73,9 +72,10 @@ export default function EcranPartie() {
   return (
     <FondNeon>
       <SafeAreaView style={styles.zoneSure}>
-        <ScrollView contentContainerStyle={styles.contenu}>
+        {/* Nouvelle vue (remise en haut) à chaque passage entre le jeu et les Résultats. */}
+        <ScrollView key={terminee ? 'resultats' : 'jeu'} contentContainerStyle={styles.contenu}>
           {terminee || !manche ? (
-            <PanneauFin resume={resumerPartie(partie)} onRejouer={rejouer} onAccueil={() => router.back()} />
+            <EcranResultats partie={partie} pochettes={pochettes} onRejouer={rejouer} onAccueil={() => router.back()} />
           ) : (
             <>
               <EnTetePartie

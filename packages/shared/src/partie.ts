@@ -12,7 +12,7 @@
 import { type Alea, melanger, piocher } from './alea';
 import { type Morceau, morceauxDuTheme, normaliser, sansDoublons, themeJouable } from './catalogue';
 import { pointsArtiste, pointsTitre } from './points';
-import { DUREE_ECOUTE_S, NOMBRE_CHOIX } from './regles';
+import { DUREE_ECOUTE_S, NOMBRE_CHOIX, POINTS } from './regles';
 import type { ThemeId } from './themes-musicaux';
 
 export type ReglagesPartie = {
@@ -62,6 +62,8 @@ export type ResumePartie = {
   tempsMoyenTitreMs: number | null;
   /** Cumul des temps des réponses justes : départage les égalités de points. */
   cumulTempsJustesMs: number;
+  /** Points gagnés grâce à la rapidité (au-delà des points de base des réponses justes). */
+  bonusVitesse: number;
 };
 
 // ---------------------------------------------------------------------------
@@ -153,6 +155,9 @@ export function resumerPartie(partie: Partie): ResumePartie {
   const artistesJustes = partie.manches.flatMap((m) => (m.reponseArtiste?.juste ? [m.reponseArtiste] : []));
   const cumulTitresMs = titresJustes.reduce((total, r) => total + r.tempsMs, 0);
   const cumulArtistesMs = artistesJustes.reduce((total, r) => total + r.tempsMs, 0);
+  const bonusVitesse =
+    titresJustes.reduce((total, r) => total + r.points - POINTS.titre.base, 0) +
+    artistesJustes.reduce((total, r) => total + r.points - POINTS.artiste.base, 0);
 
   return {
     score: scorePartie(partie),
@@ -161,6 +166,7 @@ export function resumerPartie(partie: Partie): ResumePartie {
     artistesTrouves: artistesJustes.length,
     tempsMoyenTitreMs: titresJustes.length > 0 ? Math.round(cumulTitresMs / titresJustes.length) : null,
     cumulTempsJustesMs: cumulTitresMs + cumulArtistesMs,
+    bonusVitesse,
   };
 }
 

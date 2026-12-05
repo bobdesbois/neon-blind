@@ -38,7 +38,8 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
   const statut = useAudioPlayerStatus(lecteur);
 
   const [source, setSource] = useState<string | null>(null);
-  const [pochette, setPochette] = useState<string | null>(null);
+  /** Pochettes des morceaux déjà chargés (null : Deezer n'en a pas), par identifiant de morceau. */
+  const [pochettes, setPochettes] = useState<ReadonlyMap<number, string | null>>(new Map());
   const [chargementUrl, setChargementUrl] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [debutMs, setDebutMs] = useState<number | null>(null);
@@ -66,7 +67,6 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
       lecteur.pause();
       setErreur(null);
       setDebutMs(null);
-      setPochette(null);
       setChargementUrl(true);
       try {
         const extrait = extraitsPrecharges.current.get(deezerId) ?? (await recupererExtrait(deezerId));
@@ -74,7 +74,7 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
         if (numero !== numeroChargement.current) return; // un autre chargement a été demandé entre-temps
         lecteur.replace(extrait.url);
         setSource(extrait.url);
-        setPochette(extrait.pochette);
+        setPochettes((avant) => new Map(avant).set(deezerId, extrait.pochette));
         prechargerPochette(extrait.pochette);
       } catch (e) {
         if (numero !== numeroChargement.current) return;
@@ -140,8 +140,8 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
     erreur,
     /** Heure du vrai démarrage de l'extrait (null tant qu'il n'a pas démarré). */
     debutMs,
-    /** Pochette de l'album du morceau chargé (null si inconnue). */
-    pochette,
+    /** Pochettes des morceaux déjà chargés, par identifiant de morceau. */
+    pochettes,
     positionS: statut.currentTime,
     dureeS: statut.duration,
     charger,
