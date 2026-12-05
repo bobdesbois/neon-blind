@@ -1,0 +1,13 @@
+/**
+ * Point d'entrée de @neon-blind/shared : tout ce que l'app mobile et la page TV partagent.
+ * Usage : import { couleurs, textes } from '@neon-blind/shared';
+ */
+
+export * from './theme';
+export * from './themes-musicaux';
+export type { Textes } from './textes/fr';
+
+import { fr } from './textes/fr';
+
+/** Textes de l'interface dans la langue active (français pour l'instant). */
+export const textes = fr;
