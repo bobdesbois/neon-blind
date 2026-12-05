@@ -31,7 +31,20 @@ La maquette de référence du style néon est **`docs/design/maquette-neon.png`*
 8. Respecter le style néon de la maquette (voir `docs/specs.md` §9).
 
 ## Commandes utiles (à compléter au fil du projet)
-- `npm install` — installe tout le monorepo
-- `npm run mobile` — lance l'app (scanner le QR code avec Expo Go)
-- `npm run tv` — lance la page TV en local
-- `npx supabase start` / `npx supabase db reset` — base locale (nécessite Docker ou Podman)
+Toutes se lancent **à la racine** du projet.
+- `npm install` — installe tout le monorepo (un seul `node_modules` à la racine)
+- `npm run mobile` — lance l'app (scanner le QR code avec Expo Go ; si le téléphone ne se connecte pas : `npm run mobile -- --tunnel`)
+- `npm run tv` — lance la page TV sur http://localhost:5173 (l'adresse « Network » marche depuis le téléphone ou la TV)
+- `npm run typecheck` — vérifie TypeScript dans tous les projets
+- `npm run build --workspace=@neon-blind/tv` — construit la page TV pour la mise en ligne (`apps/tv/dist`)
+- `cd apps/mobile && npx expo install <paquet>` — ajoute une bibliothèque à l'app, en version compatible Expo
+- `cd apps/mobile && npx expo-doctor` — diagnostic de l'app Expo
+- `npx supabase start` / `npx supabase db reset` — base locale (étape 2 ; nécessite Docker ou Podman)
+
+## Repères techniques (étape 0)
+- Versions : Node 22, Expo SDK 58 (React Native 0.88, React 19.3.0), Vite 8, TypeScript 6. **React doit avoir exactement la même version** dans `apps/mobile` et `apps/tv` (une seule copie dans `node_modules`).
+- `packages/shared` est importé directement en TypeScript (`@neon-blind/shared`), sans étape de compilation. On y trouve : `couleurs`/`espacements`/`arrondis` (theme.ts), les thèmes musicaux, les règles par défaut (regles.ts) et `textes` (textes/fr.ts).
+- App mobile : écrans dans `apps/mobile/app/` (Expo Router, onglets dans `(onglets)/`), briques néon dans `apps/mobile/src/composants/` (FondNeon, TitreNeon, CarteNeon, BoutonPrincipal/Secondaire, PastilleNeon, HaloNeon), icônes dans `src/icones.ts`, lueurs via `lueur()` de `src/neon.ts` (style `boxShadow`).
+- **Expo Go ne contient pas `react-native-google-cast`** : l'installer seulement à l'étape 5, avec une version de développement compilée par EAS Build.
+- `npm audit` signale 3 failles « modérées » (`minimatch`, via un outil d'Expo côté PC) : ne **pas** lancer `npm audit fix --force`, qui rétrograderait Expo.
+- Avant de valider un changement visuel, faire vérifier Thomas sur son téléphone, puis commiter.
