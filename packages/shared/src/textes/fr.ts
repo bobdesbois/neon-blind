@@ -62,6 +62,15 @@ export const fr = {
     consigne: 'Lance une partie depuis ton téléphone',
   },
 
+  compte: {
+    connexion: 'Connexion…',
+    connecteInvite: 'Connecté · compte invité',
+    connecte: 'Connecté',
+    horsLigne: 'Hors ligne · nouvel essai bientôt',
+    /** Début de l'identifiant unique du compte (ex. « Compte n° c9977eae »). */
+    identifiant: (debut: string) => `Compte n° ${debut}`,
+  },
+
   commun: {
     bientot: 'Bientôt disponible',
   },
