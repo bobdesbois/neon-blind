@@ -36,6 +36,7 @@ Toutes se lancent **à la racine** du projet.
 - `npm run mobile` — lance l'app (scanner le QR code avec Expo Go ; si le téléphone ne se connecte pas : `npm run mobile -- --tunnel`)
 - `npm run tv` — lance la page TV sur http://localhost:5173 (l'adresse « Network » marche depuis le téléphone ou la TV)
 - `npm run typecheck` — vérifie TypeScript dans tous les projets
+- `npm test` — lance les tests automatiques (Vitest) des règles du jeu (`packages/shared/src/*.test.ts`)
 - `npm run build --workspace=@neon-blind/tv` — construit la page TV pour la mise en ligne (`apps/tv/dist`)
 - `cd apps/mobile && npx expo install <paquet>` — ajoute une bibliothèque à l'app, en version compatible Expo
 - `cd apps/mobile && npx expo-doctor` — diagnostic de l'app Expo

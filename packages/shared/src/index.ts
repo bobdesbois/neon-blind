@@ -3,6 +3,10 @@
  * Usage : import { couleurs, textes } from '@neon-blind/shared';
  */
 
+export * from './alea';
+export * from './catalogue';
+export * from './partie';
+export * from './points';
 export * from './regles';
 export * from './theme';
 export * from './themes-musicaux';

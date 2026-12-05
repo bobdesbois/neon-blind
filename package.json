@@ -12,6 +12,7 @@
   "scripts": {
     "mobile": "npm run start --workspace=@neon-blind/mobile",
     "tv": "npm run dev --workspace=@neon-blind/tv",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
   }
 }

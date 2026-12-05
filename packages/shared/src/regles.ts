@@ -11,3 +11,19 @@ export const DUREE_ECOUTE_S = { min: 5, max: 30, defaut: 15 } as const;
 
 /** Nombre de manches d'une partie : 10 par défaut. Choix proposés [À valider]. */
 export const NOMBRE_MANCHES = { choix: [5, 10, 15, 20], defaut: 10 } as const;
+
+/** Nombre de choix proposés à chaque question (titre, puis artiste). */
+export const NOMBRE_CHOIX = 4;
+
+/**
+ * Barème [À valider] : points = base + bonusRapidite × (temps restant / durée d'écoute).
+ * Mauvaise réponse ou pas de réponse : 0.
+ */
+export const POINTS = {
+  titre: { base: 500, bonusRapidite: 500 },
+  artiste: { base: 250, bonusRapidite: 250 },
+} as const;
+
+/** Un thème n'est jouable qu'avec assez de titres et d'artistes différents (pour des choix crédibles). */
+export const MIN_MORCEAUX_THEME = 10;
+export const MIN_ARTISTES_THEME = NOMBRE_CHOIX;
