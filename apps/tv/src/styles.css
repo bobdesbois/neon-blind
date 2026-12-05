@@ -1,0 +1,176 @@
+/*
+ * Style néon de l'écran TV.
+ * Les couleurs (--fond, --rose, --cyan…) viennent du code commun, via App.tsx.
+ * Les tailles sont en « cqw » (centièmes de la largeur de la scène) :
+ * tout grandit ou rétrécit avec l'écran, en gardant les proportions 16:9.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body,
+#racine {
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+/* Remplit la fenêtre et centre la scène 16:9 (bandes noires si l'écran n'est pas en 16:9). */
+.ecran {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: var(--texte);
+  font-family: 'Oxanium', system-ui, sans-serif;
+}
+
+.scene {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5cqw;
+  background: var(--fond);
+}
+
+/* Grandes lueurs d'ambiance floues, comme sur le téléphone. */
+.halo {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(8cqw);
+  pointer-events: none;
+}
+
+.halo-violet {
+  width: 45cqw;
+  height: 45cqw;
+  top: -15cqw;
+  left: -10cqw;
+  background: var(--violet);
+  opacity: 0.3;
+}
+
+.halo-rose {
+  width: 40cqw;
+  height: 40cqw;
+  bottom: -18cqw;
+  right: -8cqw;
+  background: var(--rose);
+  opacity: 0.18;
+}
+
+.titre {
+  position: relative;
+  font-weight: 800;
+  font-size: 8cqw;
+  letter-spacing: 0.4cqw;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 1cqw var(--rose),
+    0 0 3cqw var(--rose);
+  animation: respire 3s ease-in-out infinite alternate;
+}
+
+@keyframes respire {
+  from {
+    text-shadow:
+      0 0 0.8cqw var(--rose),
+      0 0 2cqw var(--rose);
+  }
+  to {
+    text-shadow:
+      0 0 1.2cqw var(--rose),
+      0 0 4cqw var(--rose);
+  }
+}
+
+/* Onde sonore : des barres qui montent et descendent. */
+.onde {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  height: 8cqw;
+}
+
+.barre {
+  width: 0.8cqw;
+  height: 100%;
+  border-radius: 0.4cqw;
+  background: linear-gradient(to top, var(--violet), var(--rose), var(--cyan));
+  box-shadow: 0 0 1cqw var(--violet);
+  transform: scaleY(0.2);
+  animation: onde 1.2s ease-in-out infinite;
+}
+
+@keyframes onde {
+  0%,
+  100% {
+    transform: scaleY(0.2);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.attente {
+  position: relative;
+  font-weight: 600;
+  font-size: 2.2cqw;
+  letter-spacing: 0.3cqw;
+  text-transform: uppercase;
+  color: var(--cyan);
+  text-shadow: 0 0 1cqw var(--cyan);
+}
+
+/* Les trois points s'allument l'un après l'autre. */
+.points span {
+  animation: point 1.5s infinite;
+  opacity: 0;
+}
+
+.points span:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.points span:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+@keyframes point {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  40%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.consigne {
+  position: relative;
+  font-size: 1.4cqw;
+  color: var(--texteDiscret);
+}
+
+/* Respecte le réglage « réduire les animations » de l'appareil. */
+@media (prefers-reduced-motion: reduce) {
+  .titre,
+  .barre,
+  .points span {
+    animation: none;
+    opacity: 1;
+  }
+}

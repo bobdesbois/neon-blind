@@ -37,7 +37,8 @@ export const fr = {
   },
 
   tv: {
-    enAttente: 'En attente d’une partie…',
+    enAttente: 'En attente d’une partie',
+    consigne: 'Lance une partie depuis ton téléphone',
   },
 
   commun: {
