@@ -40,6 +40,7 @@ Toutes se lancent **à la racine** du projet.
 - `cd apps/mobile && npx expo install <paquet>` — ajoute une bibliothèque à l'app, en version compatible Expo
 - `cd apps/mobile && npx expo-doctor` — diagnostic de l'app Expo
 - `npx supabase start` / `npx supabase db reset` — base locale (étape 2 ; nécessite Docker ou Podman)
+- `git push` — sauvegarde les commits sur GitHub (dépôt **privé** https://github.com/bobdesbois/neon-blind ; à passer en public, ou doubler d'un dépôt public pour les pages, à l'étape 4 car GitHub Pages gratuit exige un dépôt public)
 
 ## Repères techniques (étape 0)
 - Versions : Node 22, Expo SDK 58 (React Native 0.88, React 19.3.0), Vite 8, TypeScript 6. **React doit avoir exactement la même version** dans `apps/mobile` et `apps/tv` (une seule copie dans `node_modules`).
