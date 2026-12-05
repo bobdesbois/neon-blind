@@ -1,13 +1,14 @@
 import { couleurs, textes } from '@neon-blind/shared';
 import { Tabs } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { SymbolView } from 'expo-symbols';
 import type { ColorValue } from 'react-native';
 
+import { icones, type NomIcone } from '@/src/icones';
+import { lueur, transparence } from '@/src/neon';
 import { polices } from '@/src/polices';
 
 type PropsIcone = {
-  /** Nom de l'icône : symbole Apple sur iOS, icône Material sur Android. */
-  nom: SymbolViewProps['name'];
+  nom: NomIcone;
   couleur: ColorValue;
 };
 
@@ -25,7 +26,8 @@ export default function LayoutOnglets() {
         tabBarInactiveTintColor: couleurs.texteDiscret,
         tabBarStyle: {
           backgroundColor: couleurs.carte,
-          borderTopColor: couleurs.bordure,
+          borderTopColor: transparence(couleurs.violet, 0.5),
+          boxShadow: lueur(couleurs.violet, 12, 0.35),
         },
         tabBarLabelStyle: {
           fontFamily: polices.semiGras,
@@ -39,30 +41,21 @@ export default function LayoutOnglets() {
         name="index"
         options={{
           title: textes.onglets.accueil,
-          tabBarIcon: ({ color }) => (
-            <IconeOnglet nom={{ ios: 'house.fill', android: 'home', web: 'home' }} couleur={color} />
-          ),
+          tabBarIcon: ({ color }) => <IconeOnglet nom={icones.accueil} couleur={color} />,
         }}
       />
       <Tabs.Screen
         name="en-ligne"
         options={{
           title: textes.onglets.enLigne,
-          tabBarIcon: ({ color }) => (
-            <IconeOnglet nom={{ ios: 'person.2.fill', android: 'group', web: 'group' }} couleur={color} />
-          ),
+          tabBarIcon: ({ color }) => <IconeOnglet nom={icones.enLigne} couleur={color} />,
         }}
       />
       <Tabs.Screen
         name="stats"
         options={{
           title: textes.onglets.stats,
-          tabBarIcon: ({ color }) => (
-            <IconeOnglet
-              nom={{ ios: 'chart.bar.fill', android: 'bar_chart', web: 'bar_chart' }}
-              couleur={color}
-            />
-          ),
+          tabBarIcon: ({ color }) => <IconeOnglet nom={icones.stats} couleur={color} />,
         }}
       />
     </Tabs>

@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FondNeon } from '@/src/composants/FondNeon';
 import { HaloNeon, type Point } from '@/src/composants/HaloNeon';
-import { polices } from '@/src/polices';
+import { TitreNeon } from '@/src/composants/TitreNeon';
 
 type Props = {
   titre: string;
@@ -23,23 +24,24 @@ export function EcranProvisoire({ titre, couleurHalo }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.ecran} edges={['top']}>
-      {/* Le halo et le titre sont dans le même conteneur : leurs positions se comparent directement. */}
-      <View style={styles.contenu}>
-        {couleurHalo && centreTitre && <HaloNeon couleur={couleurHalo} centre={centreTitre} />}
-        <Text style={styles.titre} onLayout={mesurerTitre}>
-          {titre}
-        </Text>
-        <Text style={styles.sousTitre}>{textes.commun.bientot}</Text>
-      </View>
-    </SafeAreaView>
+    <FondNeon>
+      <SafeAreaView style={styles.zoneSure} edges={['top']}>
+        {/* Le halo et le titre sont dans le même conteneur : leurs positions se comparent directement. */}
+        <View style={styles.contenu}>
+          {couleurHalo && centreTitre && <HaloNeon couleur={couleurHalo} centre={centreTitre} />}
+          <TitreNeon style={styles.titre} onLayout={mesurerTitre}>
+            {titre}
+          </TitreNeon>
+          <Text style={styles.sousTitre}>{textes.commun.bientot}</Text>
+        </View>
+      </SafeAreaView>
+    </FondNeon>
   );
 }
 
 const styles = StyleSheet.create({
-  ecran: {
+  zoneSure: {
     flex: 1,
-    backgroundColor: couleurs.fond,
   },
   // Pas de marge intérieure ici : le halo et le titre partagent ainsi exactement le même repère.
   contenu: {
@@ -49,15 +51,8 @@ const styles = StyleSheet.create({
     gap: espacements.m,
   },
   titre: {
-    color: couleurs.texte,
-    fontFamily: polices.titre,
-    fontSize: 34,
-    letterSpacing: 2,
     paddingHorizontal: espacements.xl,
     textAlign: 'center',
-    textTransform: 'uppercase',
-    textShadowColor: couleurs.rose,
-    textShadowRadius: 16,
   },
   sousTitre: {
     color: couleurs.texteDiscret,

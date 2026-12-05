@@ -1,4 +1,4 @@
-import type { ThemeId } from '../themes-musicaux';
+import type { ThemeId, ThemePrincipal } from '../themes-musicaux';
 
 /**
  * Tous les textes de l'interface, en français.
@@ -16,8 +16,13 @@ export const fr = {
   accueil: {
     titre: 'Accueil',
     choisisTonTheme: 'Choisis ton thème',
+    decennies: 'Décennies',
+    decenniesDetail: 'Une époque au choix',
     partieExpress: 'Partie express',
-    partieExpressDetail: '10 extraits · Tous styles · 15 s',
+    /** Ex. « 10 extraits · Films · 15 s ». */
+    partieExpressDetail: (manches: number, theme: string, secondes: number) =>
+      `${manches} extraits · ${theme} · ${secondes} s`,
+    autresModes: 'Autres modes de jeu',
     solo: 'Solo',
     local: 'Local',
     enLigne: 'En ligne',
@@ -57,6 +62,14 @@ export const fr = {
     'decennie-2010': 'Années 2010',
     'decennie-2020': 'Années 2020',
   } satisfies Record<ThemeId, string>,
+
+  /** Petite description sous le nom du thème, sur les cartes de l'accueil. */
+  themesDetail: {
+    'tous-styles': 'Tous genres confondus',
+    films: 'Bandes originales',
+    'dessins-animes': 'Génériques cultes',
+    'jeux-video': 'Thèmes de jeux',
+  } satisfies Record<ThemePrincipal, string>,
 };
 
 /** Forme que toute traduction doit respecter. */
