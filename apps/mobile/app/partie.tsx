@@ -22,7 +22,8 @@ import { EnTetePartie } from '@/src/composants/partie/EnTetePartie';
 import { GrilleChoix } from '@/src/composants/partie/GrilleChoix';
 import { OndeSonore } from '@/src/composants/partie/OndeSonore';
 import { PanneauFin } from '@/src/composants/partie/PanneauFin';
-import { PanneauRevelation } from '@/src/composants/partie/PanneauRevelation';
+import { couleurRevelation, PanneauRevelation } from '@/src/composants/partie/PanneauRevelation';
+import { PochetteRevelee } from '@/src/composants/partie/PochetteRevelee';
 import { usePartieSolo } from '@/src/partie/usePartieSolo';
 import { polices } from '@/src/polices';
 
@@ -40,7 +41,8 @@ export default function EcranPartie() {
   // L'écran ne s'éteint pas pendant la partie.
   useKeepAwake();
 
-  const { partie, manche, musiqueEnCours, choisirTitre, choisirArtiste, rejouer } = usePartieSolo(theme);
+  const { partie, manche, musiqueEnCours, pochette, choisirTitre, choisirArtiste, rejouer } =
+    usePartieSolo(theme);
   const { phase } = partie;
   const terminee = phase === 'terminee';
 
@@ -85,14 +87,24 @@ export default function EcranPartie() {
               />
 
               <View style={styles.scene}>
-                <ChronoCirculaire
-                  debutMs={manche.debutEcouteMs}
-                  dureeMs={partie.reglages.dureeEcouteS * 1000}
-                  actif={phase === 'ecoute'}
-                />
+                {/* Pendant l'écoute, le chrono ; à la révélation, la pochette prend sa place. */}
+                {phase === 'revelation' ? (
+                  <PochetteRevelee
+                    pochette={pochette}
+                    titre={manche.morceau.titre}
+                    couleur={couleurRevelation(manche)}
+                  />
+                ) : (
+                  <ChronoCirculaire
+                    debutMs={manche.debutEcouteMs}
+                    dureeMs={partie.reglages.dureeEcouteS * 1000}
+                    actif={phase === 'ecoute'}
+                  />
+                )}
                 <OndeSonore actif={musiqueEnCours} />
                 <Text style={styles.statut}>
-                  {phase === 'preparation' ? textes.partie.chargement : textes.partie.pochetteMasquee}
+                  {phase === 'preparation' && textes.partie.chargement}
+                  {phase === 'ecoute' && textes.partie.pochetteMasquee}
                 </Text>
               </View>
 
@@ -149,6 +161,7 @@ const styles = StyleSheet.create({
     gap: espacements.m,
   },
   statut: {
+    minHeight: 16, // garde sa place même vide (pas de saut d'écran)
     color: couleurs.texteDiscret,
     fontFamily: polices.semiGras,
     fontSize: 11,

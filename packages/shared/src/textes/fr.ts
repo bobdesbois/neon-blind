@@ -53,6 +53,7 @@ export const fr = {
     secondes: 'secondes',
     chargement: 'Chargement de l’extrait…',
     pochetteMasquee: 'Pochette masquée',
+    pochette: (titre: string) => `Pochette de l’album de ${titre}`,
     questionTitre: 'Quel est ce titre ?',
     questionArtiste: 'Qui chante ?',
     /** Ex. « Titre trouvé · 2,4 s ». */

@@ -6,7 +6,8 @@ import { cancelAnimation, Easing, useSharedValue, withTiming } from 'react-nativ
 
 import { polices } from '@/src/polices';
 
-const TAILLE = 190;
+/** Diamètre du chrono (la pochette prend la même place à la révélation). */
+export const TAILLE_CHRONO = 190;
 const EPAISSEUR = 10;
 /** Sous ce nombre de secondes, le chrono passe au rose. */
 const SECONDES_ALERTE = 3;
@@ -29,7 +30,7 @@ export function ChronoCirculaire({ debutMs, dureeMs, actif }: Props) {
     const marge = EPAISSEUR;
     // Départ en haut (−90°), tour complet dans le sens des aiguilles d'une montre.
     return Skia.PathBuilder.Make()
-      .addArc({ x: marge, y: marge, width: TAILLE - 2 * marge, height: TAILLE - 2 * marge }, -90, 360)
+      .addArc({ x: marge, y: marge, width: TAILLE_CHRONO - 2 * marge, height: TAILLE_CHRONO - 2 * marge }, -90, 360)
       .build();
   }, []);
 
@@ -88,13 +89,13 @@ function useTempsRestant(debutMs: number | null, dureeMs: number, actif: boolean
 
 const styles = StyleSheet.create({
   conteneur: {
-    width: TAILLE,
-    height: TAILLE,
+    width: TAILLE_CHRONO,
+    height: TAILLE_CHRONO,
     alignSelf: 'center',
   },
   canevas: {
-    width: TAILLE,
-    height: TAILLE,
+    width: TAILLE_CHRONO,
+    height: TAILLE_CHRONO,
   },
   centre: {
     position: 'absolute',

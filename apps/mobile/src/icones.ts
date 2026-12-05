@@ -22,6 +22,7 @@ export const icones = {
   fermer: { ios: 'xmark', android: 'close', web: 'close' },
   valide: { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' },
   rate: { ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' },
+  musique: { ios: 'music.note', android: 'music_note', web: 'music_note' },
   solo: { ios: 'person.fill', android: 'person', web: 'person' },
   local: { ios: 'tv', android: 'tv', web: 'tv' },
   mondeEnLigne: { ios: 'globe', android: 'public', web: 'public' },

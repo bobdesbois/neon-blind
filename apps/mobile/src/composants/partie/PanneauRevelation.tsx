@@ -9,15 +9,17 @@ type Props = {
   derniereManche: boolean;
 };
 
-/**
- * Révélation (version simple de l'étape 1.4) : titre, artiste et points de la manche.
- * L'étape 1.5 y ajoutera la pochette de l'album.
- */
+/** Couleur de la révélation : vert si la manche a rapporté des points, violet sinon. */
+export function couleurRevelation(manche: Manche): string {
+  return pointsManche(manche) > 0 ? couleurs.vert : couleurs.violet;
+}
+
+/** Révélation : titre, artiste, année et points de la manche (la pochette s'affiche au-dessus, à la place du chrono). */
 export function PanneauRevelation({ manche, derniereManche }: Props) {
   const points = pointsManche(manche);
 
   return (
-    <CarteNeon allumee couleur={points > 0 ? couleurs.vert : couleurs.violet} style={styles.carte}>
+    <CarteNeon allumee couleur={couleurRevelation(manche)} style={styles.carte}>
       <Text style={styles.cetait}>{textes.partie.cetait}</Text>
       <Text style={styles.titre}>{manche.morceau.titre}</Text>
       <Text style={styles.artiste}>

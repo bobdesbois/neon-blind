@@ -1,7 +1,8 @@
 import { preload, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { Image } from 'expo-image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { ExtraitIndisponible, recupererUrlExtrait } from '@/src/audio/deezer';
+import { ExtraitIndisponible, type InfosExtrait, recupererExtrait } from '@/src/audio/deezer';
 
 /** Si l'extrait n'a pas démarré au bout de ce délai après « jouer », on le considère en échec. */
 const DELAI_MAX_DEMARRAGE_MS = 8000;
@@ -18,8 +19,17 @@ type Options = {
   onDemarrage?: (debutMs: number) => void;
 };
 
+/** Télécharge la pochette à l'avance, pour qu'elle s'affiche tout de suite à la révélation. */
+function prechargerPochette(pochette: string | null) {
+  if (pochette) {
+    Image.prefetch(pochette).catch(() => {
+      // Tant pis : elle se chargera au moment de l'afficher.
+    });
+  }
+}
+
 /**
- * Lecteur d'extraits Deezer : charge un morceau, précharge le suivant, joue,
+ * Lecteur d'extraits Deezer : charge un morceau (et sa pochette), précharge le suivant, joue,
  * et repère l'instant réel où le son démarre.
  */
 export function useLecteurExtrait({ onDemarrage }: Options = {}) {
@@ -28,12 +38,13 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
   const statut = useAudioPlayerStatus(lecteur);
 
   const [source, setSource] = useState<string | null>(null);
+  const [pochette, setPochette] = useState<string | null>(null);
   const [chargementUrl, setChargementUrl] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [debutMs, setDebutMs] = useState<number | null>(null);
 
-  /** Adresses déjà demandées à Deezer (préchargement), par identifiant de morceau. */
-  const urlsPrechargees = useRef(new Map<number, string>());
+  /** Extraits déjà demandés à Deezer (préchargement), par identifiant de morceau. */
+  const extraitsPrecharges = useRef(new Map<number, InfosExtrait>());
   /** Numéro du dernier chargement demandé : ignore les réponses d'un chargement dépassé. */
   const numeroChargement = useRef(0);
   const minuterieEchec = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,13 +66,16 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
       lecteur.pause();
       setErreur(null);
       setDebutMs(null);
+      setPochette(null);
       setChargementUrl(true);
       try {
-        const url = urlsPrechargees.current.get(deezerId) ?? (await recupererUrlExtrait(deezerId));
-        urlsPrechargees.current.delete(deezerId);
+        const extrait = extraitsPrecharges.current.get(deezerId) ?? (await recupererExtrait(deezerId));
+        extraitsPrecharges.current.delete(deezerId);
         if (numero !== numeroChargement.current) return; // un autre chargement a été demandé entre-temps
-        lecteur.replace(url);
-        setSource(url);
+        lecteur.replace(extrait.url);
+        setSource(extrait.url);
+        setPochette(extrait.pochette);
+        prechargerPochette(extrait.pochette);
       } catch (e) {
         if (numero !== numeroChargement.current) return;
         setErreur(e instanceof ExtraitIndisponible ? e.message : 'Erreur inattendue au chargement');
@@ -72,12 +86,13 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
     [lecteur],
   );
 
-  /** Prépare l'extrait d'un morceau à l'avance (pour la manche suivante). Les échecs sont ignorés ici. */
+  /** Prépare l'extrait d'un morceau et sa pochette à l'avance (pour la manche suivante). Les échecs sont ignorés ici. */
   const precharger = useCallback(async (deezerId: number) => {
     try {
-      const url = await recupererUrlExtrait(deezerId);
-      urlsPrechargees.current.set(deezerId, url);
-      await preload(url);
+      const extrait = await recupererExtrait(deezerId);
+      extraitsPrecharges.current.set(deezerId, extrait);
+      prechargerPochette(extrait.pochette);
+      await preload(extrait.url);
     } catch {
       // On réessaiera au moment de charger ce morceau.
     }
@@ -125,6 +140,8 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
     erreur,
     /** Heure du vrai démarrage de l'extrait (null tant qu'il n'a pas démarré). */
     debutMs,
+    /** Pochette de l'album du morceau chargé (null si inconnue). */
+    pochette,
     positionS: statut.currentTime,
     dureeS: statut.duration,
     charger,

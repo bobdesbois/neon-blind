@@ -1,7 +1,8 @@
 /**
- * Récupération des extraits Deezer (30 s).
+ * Récupération des extraits Deezer (30 s) et des pochettes d'album.
  * Règle n° 4 : on ne stocke jamais l'audio, et l'adresse d'un extrait expire.
  * On la redemande donc à Deezer, à partir de l'identifiant du morceau, juste avant de jouer.
+ * La même réponse de Deezer donne la pochette de l'album : on la récupère au passage.
  * (Sur téléphone, pas de souci de CORS : l'app appelle l'API Deezer directement.)
  */
 
@@ -22,11 +23,20 @@ export class ExtraitIndisponible extends Error {
 type ReponseMorceau = {
   readable?: boolean;
   preview?: string;
+  /** Pochette 500 × 500 px. */
+  album?: { cover_big?: string };
   error?: { message?: string };
 };
 
-/** Demande à Deezer l'adresse (temporaire) de l'extrait de 30 s d'un morceau. */
-export async function recupererUrlExtrait(deezerId: number): Promise<string> {
+export type InfosExtrait = {
+  /** Adresse (temporaire) de l'extrait de 30 s. */
+  url: string;
+  /** Adresse de la pochette de l'album (null si Deezer n'en a pas). */
+  pochette: string | null;
+};
+
+/** Demande à Deezer l'extrait de 30 s d'un morceau et la pochette de son album. */
+export async function recupererExtrait(deezerId: number): Promise<InfosExtrait> {
   let reponse: Response;
   try {
     reponse = await fetch(`${API_DEEZER}/track/${deezerId}`, {
@@ -46,5 +56,5 @@ export async function recupererUrlExtrait(deezerId: number): Promise<string> {
   if (!morceau.readable || !morceau.preview) {
     throw new ExtraitIndisponible(deezerId, 'pas d’extrait disponible');
   }
-  return morceau.preview;
+  return { url: morceau.preview, pochette: morceau.album?.cover_big ?? null };
 }

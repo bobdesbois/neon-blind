@@ -56,7 +56,7 @@ export function usePartieSolo(theme: ThemeId) {
   const lecteur = useLecteurExtrait({
     onDemarrage: (debutMs) => setPartie((p) => demarrerEcoute(p, debutMs)),
   });
-  const { charger, precharger, jouer, mettreEnPause, etat: etatLecteur } = lecteur;
+  const { charger, precharger, jouer, mettreEnPause, etat: etatLecteur, pochette } = lecteur;
 
   const { phase, indexManche } = partie;
   const manche = phase === 'terminee' ? null : mancheCourante(partie);
@@ -129,6 +129,8 @@ export function usePartieSolo(theme: ThemeId) {
     manche,
     /** Vrai pendant que la musique joue (pour animer l'onde). */
     musiqueEnCours: etatLecteur === 'lecture',
+    /** Pochette de l'album de la manche en cours (à montrer seulement à la révélation). */
+    pochette,
     choisirTitre,
     choisirArtiste,
     rejouer,
