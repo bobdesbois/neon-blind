@@ -1,5 +1,5 @@
 import { arrondis, couleurs, espacements } from '@neon-blind/shared';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, type StyleProp, StyleSheet, Text, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { useAppuiAnime } from '@/src/animations/useAppuiAnime';
@@ -13,10 +13,12 @@ type Props = {
   /** Pastille grisée, impossible à choisir. */
   desactivee?: boolean;
   onPress: () => void;
+  /** Mise en page de la pastille (ex. largeur partagée avec ses voisines). */
+  style?: StyleProp<ViewStyle>;
 };
 
 /** Petite pastille arrondie à choisir (ex. une décennie). */
-export function PastilleNeon({ libelle, choisie, desactivee = false, onPress }: Props) {
+export function PastilleNeon({ libelle, choisie, desactivee = false, onPress, style }: Props) {
   const { styleAnime, auDebutAppui, aLaFinAppui } = useAppuiAnime(0.92);
 
   return (
@@ -27,6 +29,7 @@ export function PastilleNeon({ libelle, choisie, desactivee = false, onPress }: 
       accessibilityRole="button"
       disabled={desactivee}
       accessibilityState={{ selected: choisie, disabled: desactivee }}
+      style={style}
     >
       <Animated.View
         style={[styles.pastille, choisie && styles.pastilleChoisie, desactivee && styles.desactivee, styleAnime]}
@@ -54,6 +57,7 @@ const styles = StyleSheet.create({
     opacity: 0.35,
   },
   libelle: {
+    textAlign: 'center',
     color: couleurs.texteDiscret,
     fontFamily: polices.semiGras,
     fontSize: 13,

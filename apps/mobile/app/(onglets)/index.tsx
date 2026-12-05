@@ -30,7 +30,8 @@ const THEMES_JOUABLES: ReadonlySet<ThemeId> = new Set(THEMES.filter((t) => theme
 
 /**
  * Accueil : choix du thème, « Partie express » et autres modes de jeu.
- * « Partie express » lance une partie Solo avec le thème choisi ; les autres modes arrivent plus tard.
+ * « Partie express » lance une partie Solo avec le thème choisi et les réglages par défaut ;
+ * « Solo » ouvre les réglages de partie. Local et En ligne arrivent plus tard.
  */
 export default function EcranAccueil() {
   const [themeChoisi, setThemeChoisi] = useState<ThemeId>('tous-styles');
@@ -96,7 +97,12 @@ export default function EcranAccueil() {
           <View style={styles.section}>
             <TitreNeon variante="section">{textes.accueil.autresModes}</TitreNeon>
             <View style={styles.rangeeModes}>
-              <BoutonSecondaire titre={textes.accueil.solo} icone={icones.solo} style={styles.mode} />
+              <BoutonSecondaire
+                titre={textes.accueil.solo}
+                icone={icones.solo}
+                onPress={() => router.push({ pathname: '/reglages', params: { theme: themeChoisi } })}
+                style={styles.mode}
+              />
               <BoutonSecondaire titre={textes.accueil.local} icone={icones.local} style={styles.mode} />
               <BoutonSecondaire
                 titre={textes.accueil.enLigne}

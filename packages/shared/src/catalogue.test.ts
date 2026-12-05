@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { appartientAuTheme, decennieDe, type Morceau, sansDoublons, themeJouable } from './catalogue';
+import { appartientAuTheme, decennieDe, manchesMax, type Morceau, sansDoublons, themeJouable } from './catalogue';
 
 function morceau(id: number, artiste: string, annee: number | null, themes: Morceau['themes'] = []): Morceau {
   return { deezerId: id, titre: `Titre ${id}`, artiste, annee, themes };
@@ -47,6 +47,11 @@ describe('thème jouable : au moins 10 morceaux et 4 artistes différents', () =
 
   it('10 morceaux et 5 artistes : jouable', () => {
     expect(themeJouable(dixMorceaux, 'films')).toBe(true);
+  });
+
+  it('autant de manches possibles que de morceaux dans le thème', () => {
+    expect(manchesMax(dixMorceaux, 'films')).toBe(10);
+    expect(manchesMax(dixMorceaux, 'dessins-animes')).toBe(0);
   });
 
   it('9 morceaux : pas jouable', () => {

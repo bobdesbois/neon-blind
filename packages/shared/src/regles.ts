@@ -6,8 +6,8 @@
 /** Durée d'un extrait Deezer, en secondes. */
 export const DUREE_EXTRAIT_S = 30;
 
-/** Durée d'écoute d'une manche, en secondes : réglable de 5 à 30, 15 par défaut. */
-export const DUREE_ECOUTE_S = { min: 5, max: 30, defaut: 15 } as const;
+/** Durée d'écoute d'une manche, en secondes : réglable de 5 à 30 par pas de 5, 15 par défaut. */
+export const DUREE_ECOUTE_S = { min: 5, max: 30, pas: 5, defaut: 15 } as const;
 
 /** Durée de la révélation (titre, artiste, points) entre deux manches, en secondes [À valider]. */
 export const DUREE_REVELATION_S = 8;

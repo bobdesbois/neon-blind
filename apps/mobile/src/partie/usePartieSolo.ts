@@ -2,18 +2,16 @@ import {
   CATALOGUE_TEST,
   creerPartie,
   demarrerEcoute,
-  DUREE_ECOUTE_S,
   DUREE_REVELATION_S,
   mancheCourante,
-  NOMBRE_MANCHES,
   type Partie,
   passerMancheSuivante,
   plusRienARepondre,
   remplacerMorceauCourant,
   repondreArtiste,
+  type ReglagesPartie,
   repondreTitre,
   terminerEcoute,
-  type ThemeId,
 } from '@neon-blind/shared';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useState } from 'react';
@@ -41,15 +39,10 @@ function vibrer(juste: boolean) {
  *     ou peu après la dernière réponse possible ;
  *  3. révélation pendant quelques secondes (la musique continue), puis manche suivante.
  */
-export function usePartieSolo(theme: ThemeId) {
+export function usePartieSolo({ theme, nombreManches, dureeEcouteS }: ReglagesPartie) {
   const creer = useCallback(
-    () =>
-      creerPartie(
-        CATALOGUE_TEST,
-        { theme, nombreManches: NOMBRE_MANCHES.defaut, dureeEcouteS: DUREE_ECOUTE_S.defaut },
-        Math.random,
-      ),
-    [theme],
+    () => creerPartie(CATALOGUE_TEST, { theme, nombreManches, dureeEcouteS }, Math.random),
+    [theme, nombreManches, dureeEcouteS],
   );
   const [partie, setPartie] = useState<Partie>(creer);
 

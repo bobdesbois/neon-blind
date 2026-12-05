@@ -1,4 +1,4 @@
-import { couleurs } from '@neon-blind/shared';
+import { couleurs, textes } from '@neon-blind/shared';
 import { useFonts } from 'expo-font';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -67,6 +67,15 @@ export default function LayoutRacine() {
         }}
       >
         <Stack.Screen name="(onglets)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="reglages"
+          options={{
+            title: textes.reglages.titre,
+            // Barre du haut fondue dans le fond sombre, comme sur la maquette.
+            headerStyle: { backgroundColor: couleurs.fond },
+            headerShadowVisible: false,
+          }}
+        />
         {/* Partie : pas de barre de titre, ni de glissement « retour » qui quitterait la partie par erreur. */}
         <Stack.Screen name="partie" options={{ headerShown: false, gestureEnabled: false }} />
       </Stack>

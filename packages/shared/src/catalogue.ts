@@ -59,6 +59,11 @@ export function sansDoublons(textes: readonly string[]): string[] {
   });
 }
 
+/** Nombre maximal de manches dans un thème : un morceau différent par manche. */
+export function manchesMax(catalogue: readonly Morceau[], theme: ThemeId): number {
+  return morceauxDuTheme(catalogue, theme).length;
+}
+
 /** Un thème est jouable s'il a assez de morceaux, d'artistes et de titres différents. */
 export function themeJouable(catalogue: readonly Morceau[], theme: ThemeId): boolean {
   const morceaux = morceauxDuTheme(catalogue, theme);

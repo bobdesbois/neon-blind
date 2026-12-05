@@ -1,7 +1,9 @@
 import {
   CATALOGUE_TEST,
   couleurs,
+  DUREE_ECOUTE_S,
   espacements,
+  NOMBRE_MANCHES,
   scorePartie,
   textes,
   type ThemeId,
@@ -32,16 +34,28 @@ function themeValide(valeur: string | undefined): ThemeId {
   return theme && themeJouable(CATALOGUE_TEST, theme) ? theme : 'tous-styles';
 }
 
+/** Nombre reçu dans l'adresse de l'écran, ou la valeur par défaut s'il est absent ou invalide. */
+function nombreOuDefaut(valeur: string | undefined, defaut: number): number {
+  const nombre = Number(valeur);
+  return valeur && Number.isInteger(nombre) && nombre > 0 ? nombre : defaut;
+}
+
 /** Écran de jeu d'une partie Solo (Partie express) : écoute, réponses, révélation, puis Résultats. */
 export default function EcranPartie() {
-  const { theme: parametreTheme } = useLocalSearchParams<{ theme?: string }>();
-  const theme = themeValide(parametreTheme);
+  // Réglages reçus dans l'adresse (Partie express : seulement le thème, le reste par défaut).
+  // Les règles (packages/shared) ramènent ensuite chaque valeur dans les limites permises.
+  const parametres = useLocalSearchParams<{ theme?: string; manches?: string; duree?: string }>();
+  const theme = themeValide(parametres.theme);
 
   // L'écran ne s'éteint pas pendant la partie.
   useKeepAwake();
 
   const { partie, manche, musiqueEnCours, pochette, pochettes, choisirTitre, choisirArtiste, rejouer } =
-    usePartieSolo(theme);
+    usePartieSolo({
+      theme,
+      nombreManches: nombreOuDefaut(parametres.manches, NOMBRE_MANCHES.defaut),
+      dureeEcouteS: nombreOuDefaut(parametres.duree, DUREE_ECOUTE_S.defaut),
+    });
   const { phase } = partie;
   const terminee = phase === 'terminee';
 

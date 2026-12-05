@@ -30,6 +30,25 @@ export const fr = {
     enLigne: 'En ligne',
   },
 
+  reglages: {
+    titre: 'Réglages',
+    theme: 'Thème',
+    /** Ex. « 13 extraits disponibles ». */
+    extraitsDisponibles: (nombre: number) => `${nombre} extraits disponibles`,
+    changerTheme: 'Changer de thème',
+    dureeEcoute: 'Durée d’écoute',
+    dureeDetail: 'Le temps pour répondre, à chaque manche',
+    parDefaut: 'Par défaut',
+    /** Ex. « 15 s ». */
+    secondes: (secondes: number) => `${secondes} s`,
+    nombreManches: 'Nombre de manches',
+    /** Sous les choix grisés, quand le thème n'a pas assez d'extraits. */
+    manchesLimitees: (max: number) => `Ce thème a ${max} extraits : pas plus de manches que ça`,
+    lancer: 'Lancer la partie',
+    /** Ex. « 10 manches · Films · 15 s ». */
+    resume: (manches: number, theme: string, secondes: number) => `${manches} manches · ${theme} · ${secondes} s`,
+  },
+
   enLigne: {
     titre: 'Salons en ligne',
   },
@@ -74,8 +93,8 @@ export const fr = {
 
   resultats: {
     titre: 'Résultats',
-    /** Ex. « Partie express · Films ». */
-    surtitre: (theme: string) => `Partie express · ${theme}`,
+    /** Ex. « Partie solo · Films ». */
+    surtitre: (theme: string) => `Partie solo · ${theme}`,
     scoreFinal: 'Score final',
     /** Petit mot selon la part de titres trouvés. */
     appreciations: {
