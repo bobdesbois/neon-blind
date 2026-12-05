@@ -16,12 +16,23 @@ type Props = {
   themes: readonly ThemeId[];
   /** Thème actuellement choisi : s'il fait partie du groupe, la carte et sa pastille s'allument. */
   themeChoisi: ThemeId;
+  /** Thèmes qui ont assez de morceaux pour une partie : les autres pastilles sont grisées. */
+  themesJouables: ReadonlySet<ThemeId>;
   onChoisir: (theme: ThemeId) => void;
   style?: StyleProp<ViewStyle>;
 };
 
 /** Carte large (2 colonnes) qui regroupe plusieurs thèmes sous forme de pastilles (Décennies, Styles). */
-export function CarteGroupeThemes({ titre, detail, icone, themes, themeChoisi, onChoisir, style }: Props) {
+export function CarteGroupeThemes({
+  titre,
+  detail,
+  icone,
+  themes,
+  themeChoisi,
+  themesJouables,
+  onChoisir,
+  style,
+}: Props) {
   const allumee = themes.includes(themeChoisi);
 
   return (
@@ -41,6 +52,7 @@ export function CarteGroupeThemes({ titre, detail, icone, themes, themeChoisi, o
             key={theme}
             libelle={textes.themesCourts[theme] ?? textes.themes[theme]}
             choisie={theme === themeChoisi}
+            desactivee={!themesJouables.has(theme)}
             onPress={() => onChoisir(theme)}
           />
         ))}

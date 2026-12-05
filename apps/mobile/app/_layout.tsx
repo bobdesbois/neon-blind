@@ -67,7 +67,8 @@ export default function LayoutRacine() {
         }}
       >
         <Stack.Screen name="(onglets)" options={{ headerShown: false }} />
-        <Stack.Screen name="test-son" />
+        {/* Partie : pas de barre de titre, ni de glissement « retour » qui quitterait la partie par erreur. */}
+        <Stack.Screen name="partie" options={{ headerShown: false, gestureEnabled: false }} />
       </Stack>
     </ThemeProvider>
   );

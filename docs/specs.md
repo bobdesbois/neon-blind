@@ -21,8 +21,10 @@ Les mauvais choix proposés viennent **du même thème** (et, pour les décennie
 ## 3. Déroulé d'une manche
 1. **Écoute** (durée réglable, **15 s par défaut**, de 5 à 30 s, l'extrait Deezer durant 30 s). Le clip est **masqué** : on voit le chrono, une animation néon et les **4 choix de titre**.
 2. Le joueur choisit un titre. **Une seule tentative.**
-   - Bonne réponse **avant la fin du chrono** → **4 choix d'artiste** apparaissent aussitôt (une seule tentative).
-   - Mauvaise réponse → plus de réponse possible pour cette manche.
+   - Réponse (juste ou fausse) **avant la fin du chrono** → **4 choix d'artiste** apparaissent aussitôt (une seule tentative).
+   - Le titre raté rapporte 0 point, mais l'artiste peut encore rapporter ses points.
+
+> Décision du 5/12/2026 : même après un mauvais titre, on demande l'artiste (avant, la manche s'arrêtait là).
 3. **Révélation** (≈ 8 s) [À valider] : clip YouTube affiché **en entier, non recouvert** (ou pochette d'album si pas de clip), titre, artiste, points gagnés, classement provisoire.
 4. Manche suivante. **10 manches par défaut** [À valider : 5 / 10 / 15 / 20].
 
@@ -65,7 +67,7 @@ Les mauvais choix proposés viennent **du même thème** (et, pour les décennie
 - Les extraits de la manche suivante sont **téléchargés à l'avance** sur chaque appareil.
 - Le départ de la manche est diffusé avec une **heure de départ** sur l'horloge du serveur (chaque appareil calcule son décalage d'horloge à la connexion).
 - Le temps de réponse est mesuré **à partir du démarrage réel de l'extrait sur l'appareil**, puis contrôlé côté base (cohérence avec l'heure serveur).
-- Les téléphones ne reçoivent **jamais** la bonne réponse avant la révélation. La fonction `submit_answer` renvoie juste/faux et, si c'est juste à temps, les 4 choix d'artiste.
+- Les téléphones ne reçoivent **jamais** la bonne réponse avant la révélation. La fonction `submit_answer` renvoie juste/faux et, si la réponse arrive à temps, les 4 choix d'artiste.
 
 ## 6. Invitations (sans nom de domaine)
 - Bouton **« Inviter »** → menu de partage natif du téléphone (WhatsApp, SMS, Messenger, Discord…).

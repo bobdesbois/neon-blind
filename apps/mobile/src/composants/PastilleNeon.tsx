@@ -10,11 +10,13 @@ type Props = {
   libelle: string;
   /** Pastille choisie : bordure rose lumineuse. */
   choisie: boolean;
+  /** Pastille grisée, impossible à choisir. */
+  desactivee?: boolean;
   onPress: () => void;
 };
 
 /** Petite pastille arrondie à choisir (ex. une décennie). */
-export function PastilleNeon({ libelle, choisie, onPress }: Props) {
+export function PastilleNeon({ libelle, choisie, desactivee = false, onPress }: Props) {
   const { styleAnime, auDebutAppui, aLaFinAppui } = useAppuiAnime(0.92);
 
   return (
@@ -23,9 +25,12 @@ export function PastilleNeon({ libelle, choisie, onPress }: Props) {
       onPressIn={auDebutAppui}
       onPressOut={aLaFinAppui}
       accessibilityRole="button"
-      accessibilityState={{ selected: choisie }}
+      disabled={desactivee}
+      accessibilityState={{ selected: choisie, disabled: desactivee }}
     >
-      <Animated.View style={[styles.pastille, choisie && styles.pastilleChoisie, styleAnime]}>
+      <Animated.View
+        style={[styles.pastille, choisie && styles.pastilleChoisie, desactivee && styles.desactivee, styleAnime]}
+      >
         <Text style={[styles.libelle, choisie && styles.libelleChoisi]}>{libelle}</Text>
       </Animated.View>
     </Pressable>
@@ -44,6 +49,9 @@ const styles = StyleSheet.create({
   pastilleChoisie: {
     borderColor: couleurs.rose,
     boxShadow: lueur(couleurs.rose, 10, 0.7),
+  },
+  desactivee: {
+    opacity: 0.35,
   },
   libelle: {
     color: couleurs.texteDiscret,

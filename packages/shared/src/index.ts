@@ -6,6 +6,7 @@
 export * from './alea';
 export * from './catalogue';
 export * from './catalogue-test';
+export * from './format';
 export * from './partie';
 export * from './points';
 export * from './regles';

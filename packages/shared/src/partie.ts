@@ -34,7 +34,7 @@ export type Manche = {
   morceau: Morceau;
   /** 4 titres proposés, dans un ordre mélangé (dont le bon). */
   choixTitres: string[];
-  /** 4 artistes proposés, dans un ordre mélangé (dont le bon). Montrés seulement après un titre juste. */
+  /** 4 artistes proposés, dans un ordre mélangé (dont le bon). Montrés après la réponse au titre (juste ou fausse). */
   choixArtistes: string[];
   /** Heure du vrai démarrage de l'extrait (null tant qu'il n'a pas démarré). */
   debutEcouteMs: number | null;
@@ -49,6 +49,8 @@ export type Partie = {
   manches: Manche[];
   indexManche: number;
   phase: PhasePartie;
+  /** Morceaux écartés parce que leur extrait n'a pas pu être joué (à ne plus tirer). */
+  ecartes: number[];
 };
 
 export type ResumePartie = {
@@ -108,6 +110,7 @@ export function creerPartie(catalogue: readonly Morceau[], reglages: ReglagesPar
     manches,
     indexManche: 0,
     phase: 'preparation',
+    ecartes: [],
   };
 }
 
@@ -129,10 +132,9 @@ export function dureeEcouteMs(partie: Partie): number {
   return partie.reglages.dureeEcouteS * 1000;
 }
 
-/** Vrai quand le joueur ne peut plus rien répondre dans la manche (mauvais titre, ou titre et artiste répondus). */
+/** Vrai quand le joueur ne peut plus rien répondre dans la manche (titre et artiste répondus). */
 export function plusRienARepondre(manche: Manche): boolean {
-  if (!manche.reponseTitre) return false;
-  return !manche.reponseTitre.juste || manche.reponseArtiste !== null;
+  return manche.reponseTitre !== null && manche.reponseArtiste !== null;
 }
 
 /** Points gagnés dans une manche (titre + artiste). */
@@ -215,10 +217,13 @@ export function repondreTitre(partie: Partie, choix: string, maintenantMs: numbe
   });
 }
 
-/** Le joueur choisit un artiste. Seulement après un titre juste, une seule tentative ; ignoré si trop tard. */
+/**
+ * Le joueur choisit un artiste. Seulement après avoir répondu au titre (juste ou faux),
+ * une seule tentative ; ignoré si trop tard.
+ */
 export function repondreArtiste(partie: Partie, choix: string, maintenantMs: number): Partie {
   const manche = mancheCourante(partie);
-  if (!manche.reponseTitre?.juste || manche.reponseArtiste) return partie;
+  if (!manche.reponseTitre || manche.reponseArtiste) return partie;
   const chrono = chronometrer(partie, manche, maintenantMs);
   if (!chrono) return partie;
 
@@ -237,6 +242,46 @@ export function repondreArtiste(partie: Partie, choix: string, maintenantMs: num
 export function terminerEcoute(partie: Partie): Partie {
   if (partie.phase !== 'ecoute') return partie;
   return { ...partie, phase: 'revelation' };
+}
+
+/**
+ * L'extrait de la manche courante n'a pas pu être joué : on le remplace par un autre morceau du thème,
+ * pas encore utilisé dans la partie. S'il n'en reste aucun, la manche est retirée.
+ * Seulement pendant la préparation (avant que le chrono parte).
+ */
+export function remplacerMorceauCourant(partie: Partie, catalogue: readonly Morceau[], alea: Alea): Partie {
+  if (partie.phase !== 'preparation') return partie;
+
+  const morceauEcarte = mancheCourante(partie).morceau.deezerId;
+  const ecartes = [...partie.ecartes, morceauEcarte];
+  const dejaUtilises = new Set([...ecartes, ...partie.manches.map((m) => m.morceau.deezerId)]);
+  const morceauxTheme = morceauxDuTheme(catalogue, partie.reglages.theme);
+  const [remplacant] = piocher(
+    morceauxTheme.filter((m) => !dejaUtilises.has(m.deezerId)),
+    1,
+    alea,
+  );
+
+  if (remplacant) {
+    return {
+      ...partie,
+      ecartes,
+      manches: partie.manches.map((manche, index) =>
+        index === partie.indexManche ? creerManche(remplacant, morceauxTheme, alea) : manche,
+      ),
+    };
+  }
+
+  // Plus aucun morceau de rechange : on retire la manche.
+  const manches = partie.manches.filter((_, index) => index !== partie.indexManche);
+  const plusDeManche = partie.indexManche >= manches.length;
+  return {
+    ...partie,
+    ecartes,
+    manches,
+    indexManche: plusDeManche ? Math.max(0, manches.length - 1) : partie.indexManche,
+    phase: plusDeManche ? 'terminee' : 'preparation',
+  };
 }
 
 /** Après la révélation : manche suivante, ou fin de partie après la dernière. */

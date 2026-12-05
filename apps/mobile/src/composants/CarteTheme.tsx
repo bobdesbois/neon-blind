@@ -13,12 +13,14 @@ type Props = {
   theme: ThemePrincipal;
   /** Thème actuellement choisi : la carte s'allume en rose. */
   choisi: boolean;
+  /** Thème sans assez de morceaux : carte grisée, impossible à choisir. */
+  desactivee?: boolean;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
 };
 
 /** Carte d'un thème principal sur l'accueil : icône, nom et petite description. */
-export function CarteTheme({ theme, choisi, onPress, style }: Props) {
+export function CarteTheme({ theme, choisi, desactivee = false, onPress, style }: Props) {
   const { styleAnime, auDebutAppui, aLaFinAppui } = useAppuiAnime();
 
   return (
@@ -27,10 +29,11 @@ export function CarteTheme({ theme, choisi, onPress, style }: Props) {
       onPressIn={auDebutAppui}
       onPressOut={aLaFinAppui}
       accessibilityRole="button"
-      accessibilityState={{ selected: choisi }}
+      disabled={desactivee}
+      accessibilityState={{ selected: choisi, disabled: desactivee }}
       style={style}
     >
-      <Animated.View style={[styles.remplir, styleAnime]}>
+      <Animated.View style={[styles.remplir, desactivee && styles.desactivee, styleAnime]}>
         <CarteNeon allumee={choisi} couleur={couleurs.rose} style={[styles.remplir, styles.carte]}>
           <View style={styles.entete}>
             <SymbolView
@@ -51,6 +54,9 @@ export function CarteTheme({ theme, choisi, onPress, style }: Props) {
 const styles = StyleSheet.create({
   remplir: {
     flex: 1,
+  },
+  desactivee: {
+    opacity: 0.35,
   },
   carte: {
     gap: espacements.s,

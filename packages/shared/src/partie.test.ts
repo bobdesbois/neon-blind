@@ -9,6 +9,8 @@ import {
   type Partie,
   passerMancheSuivante,
   plusRienARepondre,
+  pointsManche,
+  remplacerMorceauCourant,
   repondreArtiste,
   repondreTitre,
   resumerPartie,
@@ -140,11 +142,20 @@ describe('déroulé d’une manche', () => {
     expect(plusRienARepondre(mancheCourante(partie))).toBe(true);
   });
 
-  it('après un mauvais titre, impossible de répondre à l’artiste', () => {
+  it('après un mauvais titre, on peut quand même trouver l’artiste', () => {
     let partie = ecouter(nouvellePartie());
     partie = repondreTitre(partie, mauvaisTitre(partie), 2000);
+    expect(mancheCourante(partie).reponseTitre?.points).toBe(0);
+    expect(plusRienARepondre(mancheCourante(partie))).toBe(false);
+    partie = repondreArtiste(partie, mancheCourante(partie).morceau.artiste, 6000);
+    expect(mancheCourante(partie).reponseArtiste?.points).toBe(400);
+    expect(pointsManche(mancheCourante(partie))).toBe(400);
     expect(plusRienARepondre(mancheCourante(partie))).toBe(true);
-    expect(repondreArtiste(partie, mancheCourante(partie).morceau.artiste, 3000)).toBe(partie);
+  });
+
+  it('impossible de répondre à l’artiste avant le titre', () => {
+    const partie = ecouter(nouvellePartie());
+    expect(repondreArtiste(partie, mancheCourante(partie).morceau.artiste, 1000)).toBe(partie);
   });
 
   it('une réponse après la fin du chrono est ignorée', () => {
@@ -157,6 +168,37 @@ describe('déroulé d’une manche', () => {
     const partie = terminerEcoute(ecouter(nouvellePartie()));
     expect(partie.phase).toBe('revelation');
     expect(repondreTitre(partie, bonTitre(partie), 1000)).toBe(partie);
+  });
+});
+
+describe('extrait impossible à jouer', () => {
+  it('remplace le morceau par un autre du thème, jamais utilisé, et l’écarte', () => {
+    const partie = nouvellePartie();
+    const ancien = mancheCourante(partie).morceau.deezerId;
+    const apres = remplacerMorceauCourant(partie, CATALOGUE, creerAlea(3));
+    const nouveau = mancheCourante(apres).morceau;
+    expect(nouveau.deezerId).not.toBe(ancien);
+    expect(nouveau.themes).toContain('films');
+    expect(partie.manches.some((m) => m.morceau.deezerId === nouveau.deezerId)).toBe(false);
+    expect(apres.ecartes).toEqual([ancien]);
+    expect(apres.manches).toHaveLength(10);
+  });
+
+  it('retire la manche quand il n’y a plus de morceau de rechange', () => {
+    // 12 musiques de films, 10 manches : 2 remplacements possibles, puis plus rien.
+    let partie = nouvellePartie();
+    partie = remplacerMorceauCourant(partie, CATALOGUE, creerAlea(1));
+    partie = remplacerMorceauCourant(partie, CATALOGUE, creerAlea(2));
+    expect(partie.manches).toHaveLength(10);
+    partie = remplacerMorceauCourant(partie, CATALOGUE, creerAlea(3));
+    expect(partie.manches).toHaveLength(9);
+    expect(partie.phase).toBe('preparation');
+    expect(partie.ecartes).toHaveLength(3);
+  });
+
+  it('ne fait rien une fois l’écoute commencée', () => {
+    const partie = ecouter(nouvellePartie());
+    expect(remplacerMorceauCourant(partie, CATALOGUE, creerAlea(1))).toBe(partie);
   });
 });
 

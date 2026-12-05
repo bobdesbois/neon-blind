@@ -1,4 +1,5 @@
 import {
+  CATALOGUE_TEST,
   DECENNIES,
   DUREE_ECOUTE_S,
   espacements,
@@ -6,7 +7,9 @@ import {
   STYLES,
   textes,
   type ThemeId,
+  THEMES,
   THEMES_PRINCIPAUX,
+  themeJouable,
 } from '@neon-blind/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -22,10 +25,12 @@ import { icones } from '@/src/icones';
 
 const THEMES_DECENNIES = DECENNIES.map((annee) => `decennie-${annee}` as const);
 const THEMES_STYLES = STYLES.map((style) => `style-${style}` as const);
+/** Thèmes qui ont assez de morceaux pour une partie : les autres sont grisés. */
+const THEMES_JOUABLES: ReadonlySet<ThemeId> = new Set(THEMES.filter((t) => themeJouable(CATALOGUE_TEST, t)));
 
 /**
  * Accueil : choix du thème, « Partie express » et autres modes de jeu.
- * Pour l'instant, seul le choix du thème réagit ; les parties arrivent à l'étape 1.
+ * « Partie express » lance une partie Solo avec le thème choisi ; les autres modes arrivent plus tard.
  */
 export default function EcranAccueil() {
   const [themeChoisi, setThemeChoisi] = useState<ThemeId>('tous-styles');
@@ -53,6 +58,7 @@ export default function EcranAccueil() {
                   key={theme}
                   theme={theme}
                   choisi={theme === themeChoisi}
+                  desactivee={!THEMES_JOUABLES.has(theme)}
                   onPress={() => setThemeChoisi(theme)}
                   style={theme === 'tous-styles' ? styles.caseLarge : styles.caseGrille}
                 />
@@ -63,6 +69,7 @@ export default function EcranAccueil() {
                 icone={icones.decennies}
                 themes={THEMES_DECENNIES}
                 themeChoisi={themeChoisi}
+                themesJouables={THEMES_JOUABLES}
                 onChoisir={setThemeChoisi}
                 style={styles.caseLarge}
               />
@@ -72,6 +79,7 @@ export default function EcranAccueil() {
                 icone={icones.styles}
                 themes={THEMES_STYLES}
                 themeChoisi={themeChoisi}
+                themesJouables={THEMES_JOUABLES}
                 onChoisir={setThemeChoisi}
                 style={styles.caseLarge}
               />
@@ -82,8 +90,7 @@ export default function EcranAccueil() {
             titre={textes.accueil.partieExpress}
             detail={detailPartieExpress}
             icone={icones.jouer}
-            // Provisoire (étape 1.3) : ouvre le test du son. Lancera la partie à l'étape 1.4.
-            onPress={() => router.push('/test-son')}
+            onPress={() => router.push({ pathname: '/partie', params: { theme: themeChoisi } })}
           />
 
           <View style={styles.section}>

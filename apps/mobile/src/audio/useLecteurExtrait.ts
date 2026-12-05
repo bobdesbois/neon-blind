@@ -5,6 +5,8 @@ import { ExtraitIndisponible, recupererUrlExtrait } from '@/src/audio/deezer';
 
 /** Si l'extrait n'a pas démarré au bout de ce délai après « jouer », on le considère en échec. */
 const DELAI_MAX_DEMARRAGE_MS = 8000;
+/** Au démarrage d'un extrait, sa position est forcément proche de 0 (en secondes). */
+const POSITION_MAX_DEMARRAGE_S = 3;
 
 export type EtatLecteur = 'vide' | 'chargement' | 'pret' | 'lecture' | 'pause' | 'erreur';
 
@@ -98,8 +100,9 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
 
   // Repère le vrai démarrage : le son joue et la position a avancé.
   // Heure de début = maintenant − position déjà jouée.
+  // La position doit être proche de 0 : on ignore un état périmé de l'extrait précédent.
   useEffect(() => {
-    if (debutMs === null && statut.playing && statut.currentTime > 0) {
+    if (debutMs === null && statut.playing && statut.currentTime > 0 && statut.currentTime < POSITION_MAX_DEMARRAGE_S) {
       annulerMinuterie();
       const debut = Date.now() - statut.currentTime * 1000;
       setDebutMs(debut);

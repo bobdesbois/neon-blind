@@ -47,22 +47,36 @@ export const fr = {
     bientot: 'Bientôt disponible',
   },
 
-  /** Écran provisoire de l'étape 1.3 (remplacé par la partie à l'étape 1.4). */
-  testSon: {
-    titre: 'Test du son',
-    morceau: (numero: number, total: number) => `Morceau ${numero} / ${total}`,
-    etats: {
-      vide: 'Aucun extrait',
-      chargement: 'Chargement…',
-      pret: 'Prêt',
-      lecture: 'Lecture',
-      pause: 'En pause',
-      erreur: 'Erreur',
+  partie: {
+    manche: (numero: number, total: number) => `Manche ${numero} / ${total}`,
+    points: 'pts',
+    secondes: 'secondes',
+    chargement: 'Chargement de l’extrait…',
+    pochetteMasquee: 'Pochette masquée',
+    questionTitre: 'Quel est ce titre ?',
+    questionArtiste: 'Qui chante ?',
+    /** Ex. « Titre trouvé · 2,4 s ». */
+    titreTrouve: (secondes: string) => `Titre trouvé · ${secondes} s`,
+    rate: 'Raté !',
+    tropTard: 'Temps écoulé',
+    cetait: 'C’était…',
+    mancheSuivante: 'Manche suivante…',
+    dernierResultat: 'Résultats…',
+    quitter: {
+      bouton: 'Quitter la partie',
+      titre: 'Quitter la partie ?',
+      message: 'La partie en cours sera perdue.',
+      confirmer: 'Quitter',
+      annuler: 'Continuer',
     },
-    delaiDemarrage: (ms: number) => `Démarrage du son : ${ms} ms après l’appui`,
-    jouer: 'Jouer',
-    pause: 'Pause',
-    suivant: 'Morceau suivant',
+    fin: {
+      titre: 'Partie terminée',
+      score: 'Score',
+      titres: (trouves: number, total: number) => `Titres trouvés : ${trouves} / ${total}`,
+      artistes: (trouves: number) => `Artistes trouvés : ${trouves}`,
+      rejouer: 'Rejouer',
+      accueil: 'Retour à l’accueil',
+    },
   },
 
   introuvable: {
