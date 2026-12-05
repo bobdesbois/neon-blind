@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
+import type { Database } from '@/src/supabase/types-base';
+
 /**
  * Connexion à Supabase (projet en ligne « neon-blind »).
  * L'adresse et la clé PUBLIQUE viennent de apps/mobile/.env (voir .env.example).
@@ -16,7 +18,7 @@ if (!url || !clePublique) {
   );
 }
 
-export const supabase = createClient(url, clePublique, {
+export const supabase = createClient<Database>(url, clePublique, {
   auth: {
     // La connexion est retenue sur le téléphone d'un lancement à l'autre.
     storage: AsyncStorage,

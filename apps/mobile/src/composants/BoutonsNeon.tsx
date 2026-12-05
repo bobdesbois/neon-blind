@@ -18,10 +18,12 @@ type PropsBouton = {
 type PropsBoutonPrincipal = PropsBouton & {
   /** Ligne de détail sous le titre (ex. « 10 extraits · Films · 15 s »). */
   detail?: string;
+  /** Bouton grisé, qui ne réagit pas (ex. rien à enregistrer). */
+  desactive?: boolean;
 };
 
 /** Gros bouton rose lumineux en forme de pilule, pour l'action principale d'un écran. */
-export function BoutonPrincipal({ titre, detail, icone, onPress, style }: PropsBoutonPrincipal) {
+export function BoutonPrincipal({ titre, detail, icone, onPress, style, desactive = false }: PropsBoutonPrincipal) {
   const { styleAnime, auDebutAppui, aLaFinAppui } = useAppuiAnime(0.97);
 
   return (
@@ -29,11 +31,13 @@ export function BoutonPrincipal({ titre, detail, icone, onPress, style }: PropsB
       onPress={onPress}
       onPressIn={auDebutAppui}
       onPressOut={aLaFinAppui}
+      disabled={desactive}
       accessibilityRole="button"
       accessibilityLabel={detail ? `${titre}, ${detail}` : titre}
+      accessibilityState={{ disabled: desactive }}
       style={style}
     >
-      <Animated.View style={[styles.principal, styleAnime]}>
+      <Animated.View style={[styles.principal, desactive && styles.desactive, styleAnime]}>
         <View style={styles.textesPrincipal}>
           <Text style={styles.titrePrincipal}>{titre}</Text>
           {detail && <Text style={styles.detailPrincipal}>{detail}</Text>}
@@ -82,6 +86,10 @@ const styles = StyleSheet.create({
     borderColor: couleurs.rose,
     backgroundColor: transparence(couleurs.rose, 0.12),
     boxShadow: lueur(couleurs.rose, 22, 0.8),
+  },
+  desactive: {
+    opacity: 0.4,
+    boxShadow: 'none',
   },
   textesPrincipal: {
     flex: 1,

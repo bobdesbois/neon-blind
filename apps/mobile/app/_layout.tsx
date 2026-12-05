@@ -9,6 +9,7 @@ import 'react-native-reanimated';
 import { configurerAudio } from '@/src/audio/modeAudio';
 import { fichiersPolices, polices } from '@/src/polices';
 import { FournisseurCompte } from '@/src/supabase/Compte';
+import { FournisseurProfil } from '@/src/supabase/Profil';
 
 export {
   // Affiche un écran d'erreur si un écran plante.
@@ -57,32 +58,42 @@ export default function LayoutRacine() {
   }
 
   return (
-    // FournisseurCompte : le compte du joueur (Supabase), connu de tous les écrans.
+    // Le compte du joueur (Supabase) et son profil, connus de tous les écrans.
     <FournisseurCompte>
-      <ThemeProvider value={themeNeon}>
-        <StatusBar style="light" />
-        <Stack
-          screenOptions={{
-            headerStyle: { backgroundColor: couleurs.carte },
-            headerTintColor: couleurs.texte,
-            headerTitleStyle: { fontFamily: polices.gras },
-            headerBackButtonDisplayMode: 'minimal',
-          }}
-        >
-          <Stack.Screen name="(onglets)" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="reglages"
-            options={{
-              title: textes.reglages.titre,
-              // Barre du haut fondue dans le fond sombre, comme sur la maquette.
-              headerStyle: { backgroundColor: couleurs.fond },
-              headerShadowVisible: false,
+      <FournisseurProfil>
+        <ThemeProvider value={themeNeon}>
+          <StatusBar style="light" />
+          <Stack
+            screenOptions={{
+              headerStyle: { backgroundColor: couleurs.carte },
+              headerTintColor: couleurs.texte,
+              headerTitleStyle: { fontFamily: polices.gras },
+              headerBackButtonDisplayMode: 'minimal',
             }}
-          />
-          {/* Partie : pas de barre de titre, ni de glissement « retour » qui quitterait la partie par erreur. */}
-          <Stack.Screen name="partie" options={{ headerShown: false, gestureEnabled: false }} />
-        </Stack>
-      </ThemeProvider>
+          >
+            <Stack.Screen name="(onglets)" options={{ headerShown: false }} />
+            <Stack.Screen
+              name="profil"
+              options={{
+                title: textes.profil.titre,
+                headerStyle: { backgroundColor: couleurs.fond },
+                headerShadowVisible: false,
+              }}
+            />
+            <Stack.Screen
+              name="reglages"
+              options={{
+                title: textes.reglages.titre,
+                // Barre du haut fondue dans le fond sombre, comme sur la maquette.
+                headerStyle: { backgroundColor: couleurs.fond },
+                headerShadowVisible: false,
+              }}
+            />
+            {/* Partie : pas de barre de titre, ni de glissement « retour » qui quitterait la partie par erreur. */}
+            <Stack.Screen name="partie" options={{ headerShown: false, gestureEnabled: false }} />
+          </Stack>
+        </ThemeProvider>
+      </FournisseurProfil>
     </FournisseurCompte>
   );
 }

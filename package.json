@@ -15,7 +15,8 @@
     "tv": "npm run dev --workspace=@neon-blind/tv",
     "typecheck": "tsc -p scripts && npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "catalogue": "node scripts/catalogue/importer.ts"
+    "catalogue": "node scripts/catalogue/importer.ts",
+    "pays": "node scripts/geo/importer-pays.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

@@ -38,6 +38,7 @@ Toutes se lancent **à la racine** du projet.
 - `npm run typecheck` — vérifie TypeScript dans tous les projets
 - `npm test` — lance les tests automatiques (Vitest) des règles du jeu (`packages/shared/src/*.test.ts`)
 - `npm run catalogue` — réimporte le catalogue de test depuis l'API Deezer : lit la sélection `scripts/catalogue/selection-test.ts`, écrit `packages/shared/src/donnees/catalogue-test.json` (puis relancer `npm test`)
+- `npm run pays` — refabrique la liste des pays et régions en français (`packages/shared/src/donnees/pays.json`) depuis les listes ISO installées avec Linux (paquet `iso-codes`)
 - `npm run build --workspace=@neon-blind/tv` — construit la page TV pour la mise en ligne (`apps/tv/dist`)
 - `cd apps/mobile && npx expo install <paquet>` — ajoute une bibliothèque à l'app, en version compatible Expo
 - `cd apps/mobile && npx expo-doctor` — diagnostic de l'app Expo
@@ -46,7 +47,7 @@ Toutes se lancent **à la racine** du projet.
   - `npx supabase migration list --remote` — migrations déjà appliquées en ligne (lecture seule)
   - `npx supabase db push --remote --dry-run` puis `npx supabase db push --remote` — envoie les nouvelles migrations à la base en ligne (dire à Thomas ce qu'elles font avant)
   - `npx supabase db query --remote --read-only "select …"` — lire la base en ligne (lecture seule, sans risque) ; sans `--read-only`, l'outil exige `--yes` : demander à Thomas avant
-  - `npx supabase gen types --remote > apps/mobile/src/supabase/types-base.ts` — régénère les types TypeScript de la base
+  - `npx supabase gen types --remote > apps/mobile/src/supabase/types-base.ts` — régénère les types TypeScript de la base (à faire après chaque migration, puis remettre les 2 lignes d'en-tête du fichier)
   - Ne **jamais** lancer `npx supabase db reset --remote` (efface toute la base en ligne) sans l'accord explicite de Thomas.
 - `git push` — sauvegarde les commits sur GitHub (dépôt **privé** https://github.com/bobdesbois/neon-blind ; à passer en public, ou doubler d'un dépôt public pour les pages, à l'étape 4 car GitHub Pages gratuit exige un dépôt public)
 

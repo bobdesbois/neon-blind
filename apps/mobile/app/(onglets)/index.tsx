@@ -1,5 +1,7 @@
 import {
+  AVATAR_DEFAUT,
   CATALOGUE_TEST,
+  couleurs,
   DECENNIES,
   DUREE_ECOUTE_S,
   espacements,
@@ -13,9 +15,10 @@ import {
 } from '@neon-blind/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AvatarNeon } from '@/src/composants/AvatarNeon';
 import { BoutonPrincipal, BoutonSecondaire } from '@/src/composants/BoutonsNeon';
 import { CarteGroupeThemes } from '@/src/composants/CarteGroupeThemes';
 import { CarteTheme } from '@/src/composants/CarteTheme';
@@ -23,6 +26,8 @@ import { FondNeon } from '@/src/composants/FondNeon';
 import { TitreNeon } from '@/src/composants/TitreNeon';
 import { icones } from '@/src/icones';
 import { useNavigationUnique } from '@/src/navigation/useNavigationUnique';
+import { polices } from '@/src/polices';
+import { useProfil } from '@/src/supabase/Profil';
 
 const THEMES_DECENNIES = DECENNIES.map((annee) => `decennie-${annee}` as const);
 const THEMES_STYLES = STYLES.map((style) => `style-${style}` as const);
@@ -38,6 +43,8 @@ export default function EcranAccueil() {
   const [themeChoisi, setThemeChoisi] = useState<ThemeId>('tous-styles');
   // Un seul écran ouvert, même si on appuie plusieurs fois sur un bouton.
   const unique = useNavigationUnique();
+  const { etat: etatProfil } = useProfil();
+  const profil = etatProfil.statut === 'pret' ? etatProfil.profil : null;
 
   const detailPartieExpress = textes.accueil.partieExpressDetail(
     NOMBRE_MANCHES.defaut,
@@ -49,9 +56,26 @@ export default function EcranAccueil() {
     <FondNeon>
       <SafeAreaView style={styles.zoneSure} edges={['top']}>
         <ScrollView contentContainerStyle={styles.contenu}>
-          <View>
-            <TitreNeon variante="surtitre">{textes.nomApp}</TitreNeon>
-            <TitreNeon variante="ecran">{textes.accueil.titre}</TitreNeon>
+          <View style={styles.entete}>
+            <View style={styles.titres}>
+              <TitreNeon variante="surtitre">{textes.nomApp}</TitreNeon>
+              <TitreNeon variante="ecran">{textes.accueil.titre}</TitreNeon>
+            </View>
+            {/* Pastille du joueur : ouvre le profil. */}
+            <Pressable
+              onPress={unique(() => router.push('/profil'))}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={textes.profil.ouvrir}
+              style={styles.joueur}
+            >
+              {profil && (
+                <Text style={styles.pseudo} numberOfLines={1}>
+                  {profil.pseudo}
+                </Text>
+              )}
+              <AvatarNeon avatar={profil?.avatar ?? AVATAR_DEFAUT} taille={40} />
+            </Pressable>
           </View>
 
           <View style={styles.section}>
@@ -128,6 +152,26 @@ const styles = StyleSheet.create({
     gap: espacements.xl,
     padding: espacements.l,
     paddingBottom: espacements.xxl,
+  },
+  entete: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacements.m,
+  },
+  titres: {
+    flex: 1,
+  },
+  joueur: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacements.s,
+    maxWidth: '50%',
+  },
+  pseudo: {
+    flexShrink: 1,
+    color: couleurs.texteDiscret,
+    fontFamily: polices.semiGras,
+    fontSize: 12,
   },
   section: {
     gap: espacements.m,

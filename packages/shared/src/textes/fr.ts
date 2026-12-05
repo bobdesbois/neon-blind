@@ -1,3 +1,4 @@
+import type { AvatarId } from '../profil';
 import type { ThemeId, ThemePrincipal } from '../themes-musicaux';
 
 /**
@@ -60,6 +61,52 @@ export const fr = {
   tv: {
     enAttente: 'En attente d’une partie',
     consigne: 'Lance une partie depuis ton téléphone',
+  },
+
+  profil: {
+    titre: 'Profil',
+    /** Pastille de l'accueil (lecture d'écran). */
+    ouvrir: 'Ouvrir mon profil',
+    chargement: 'Chargement du profil…',
+    horsLigne: 'Profil indisponible hors connexion. Réessaie dans un instant.',
+    pseudo: 'Pseudo',
+    /** Ex. « De 2 à 20 caractères ». */
+    pseudoAide: (min: number, max: number) => `De ${min} à ${max} caractères`,
+    erreursPseudo: {
+      tropCourt: (min: number) => `Au moins ${min} caractères`,
+      tropLong: (max: number) => `Pas plus de ${max} caractères`,
+      caracteres: 'Lettres, chiffres, espaces et - _ . ’ seulement',
+    },
+    avatar: 'Avatar',
+    pays: 'Pays',
+    region: 'Région',
+    nonRenseigne: 'Non renseigné',
+    choisirPays: 'Choisis ton pays',
+    choisirRegion: 'Choisis ta région',
+    aucun: 'Aucun',
+    pasDeRegion: 'Pas de région pour ce pays',
+    rechercher: 'Rechercher…',
+    aucunResultat: 'Aucun résultat',
+    pourquoiPays: 'Pour les classements par pays et par région. Aucune géolocalisation.',
+    enregistrer: 'Enregistrer',
+    enregistrement: 'Enregistrement…',
+    enregistre: 'Profil enregistré',
+    erreurEnregistrement: 'Impossible d’enregistrer (connexion ?). Réessaie.',
+    fermer: 'Fermer',
+    avatars: {
+      musique: 'Note de musique',
+      micro: 'Micro',
+      casque: 'Casque',
+      vinyle: 'Disque',
+      etoile: 'Étoile',
+      eclair: 'Éclair',
+      flamme: 'Flamme',
+      trophee: 'Trophée',
+      coeur: 'Cœur',
+      lune: 'Lune',
+      manette: 'Manette',
+      patte: 'Patte',
+    } satisfies Record<AvatarId, string>,
   },
 
   compte: {
