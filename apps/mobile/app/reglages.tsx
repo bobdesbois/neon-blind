@@ -1,4 +1,6 @@
 import {
+  ajusterDureeEcoute,
+  ajusterNombreManches,
   CATALOGUE_TEST,
   couleurs,
   DUREE_ECOUTE_S,
@@ -9,7 +11,7 @@ import {
 } from '@neon-blind/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,6 +23,7 @@ import { PastilleNeon } from '@/src/composants/PastilleNeon';
 import { TitreNeon } from '@/src/composants/TitreNeon';
 import { iconeDuTheme, icones } from '@/src/icones';
 import { useNavigationUnique } from '@/src/navigation/useNavigationUnique';
+import { lireDerniersReglages, retenirReglages } from '@/src/partie/derniersReglages';
 import { themeValide } from '@/src/partie/parametres';
 import { polices } from '@/src/polices';
 
@@ -32,19 +35,45 @@ export default function EcranReglages() {
   const nomTheme = textes.themes[theme];
   const max = manchesMax(CATALOGUE_TEST, theme);
 
-  const [dureeEcouteS, setDureeEcouteS] = useState<number>(DUREE_ECOUTE_S.defaut);
-  const [nombreManches, setNombreManches] = useState<number>(NOMBRE_MANCHES.defaut);
+  const [dureeEcouteS, setDureeEcouteSBrut] = useState<number>(DUREE_ECOUTE_S.defaut);
+  const [nombreManches, setNombreManchesBrut] = useState<number>(NOMBRE_MANCHES.defaut);
   const manchesGrisees = NOMBRE_MANCHES.choix.some((n) => n > max);
+
+  // Si le joueur touche un réglage avant la lecture des derniers réglages, on ne l'écrase pas.
+  const modifieParJoueur = useRef(false);
+  const setDureeEcouteS = (duree: number) => {
+    modifieParJoueur.current = true;
+    setDureeEcouteSBrut(duree);
+  };
+  const setNombreManches = (manches: number) => {
+    modifieParJoueur.current = true;
+    setNombreManchesBrut(manches);
+  };
+
+  // Reprend les derniers réglages retenus, ramenés à ce que permet ce thème.
+  useEffect(() => {
+    let annule = false;
+    void lireDerniersReglages().then((derniers) => {
+      if (!derniers || annule || modifieParJoueur.current) return;
+      setDureeEcouteSBrut(ajusterDureeEcoute(derniers.dureeEcouteS));
+      setNombreManchesBrut(ajusterNombreManches(derniers.nombreManches, max));
+    });
+    return () => {
+      annule = true;
+    };
+  }, [max]);
 
   // Un seul changement d'écran, même si on appuie plusieurs fois.
   const unique = useNavigationUnique();
-  const lancer = unique(() =>
+  const lancer = unique(() => {
+    // Retenus pour la prochaine fois (sans attendre : la partie démarre tout de suite).
+    void retenirReglages({ dureeEcouteS, nombreManches });
     // « replace » : en quittant la partie, on revient à l'accueil (pas à ces réglages).
     router.replace({
       pathname: '/partie',
       params: { theme, manches: String(nombreManches), duree: String(dureeEcouteS) },
-    }),
-  );
+    });
+  });
 
   return (
     <FondNeon>

@@ -30,3 +30,20 @@ export const POINTS = {
 /** Un thème n'est jouable qu'avec assez de titres et d'artistes différents (pour des choix crédibles). */
 export const MIN_MORCEAUX_THEME = 10;
 export const MIN_ARTISTES_THEME = NOMBRE_CHOIX;
+
+/** Durée d'écoute ramenée dans les limites et sur un cran (ex. 17 → 15, 99 → 30). */
+export function ajusterDureeEcoute(secondes: number): number {
+  const { min, max, pas } = DUREE_ECOUTE_S;
+  if (!Number.isFinite(secondes)) return DUREE_ECOUTE_S.defaut;
+  const cran = min + Math.round((secondes - min) / pas) * pas;
+  return Math.min(max, Math.max(min, cran));
+}
+
+/**
+ * Nombre de manches ramené au plus grand choix permis qui ne dépasse ni la demande
+ * ni le nombre de morceaux du thème (ex. 20 demandées, 13 morceaux → 10).
+ */
+export function ajusterNombreManches(demande: number, maxTheme: number): number {
+  const possibles = NOMBRE_MANCHES.choix.filter((n) => n <= demande && n <= maxTheme);
+  return possibles.at(-1) ?? NOMBRE_MANCHES.choix[0];
+}
