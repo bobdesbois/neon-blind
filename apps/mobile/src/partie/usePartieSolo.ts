@@ -13,6 +13,7 @@ import {
   repondreTitre,
   terminerEcoute,
 } from '@neon-blind/shared';
+import { randomUUID } from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -50,6 +51,8 @@ export function usePartieSolo({ theme, nombreManches, dureeEcouteS }: ReglagesPa
     [theme, nombreManches, dureeEcouteS],
   );
   const [partie, setPartie] = useState<Partie>(creer);
+  /** Identifiant unique de la partie (pour l'enregistrer une seule fois dans la base). */
+  const [idPartie, setIdPartie] = useState(randomUUID);
   /** Vrai quand trop d'extraits ont échoué d'affilée : la partie est stoppée. */
   const [connexionPerdue, setConnexionPerdue] = useState(false);
   const echecsDAffilee = useRef(0);
@@ -135,10 +138,12 @@ export function usePartieSolo({ theme, nombreManches, dureeEcouteS }: ReglagesPa
     echecsDAffilee.current = 0;
     setConnexionPerdue(false);
     setPartie(creer());
+    setIdPartie(randomUUID());
   };
 
   return {
     partie,
+    idPartie,
     manche,
     /** Les extraits ne se chargent plus (connexion ?) : la partie est stoppée, on peut réessayer. */
     connexionPerdue,

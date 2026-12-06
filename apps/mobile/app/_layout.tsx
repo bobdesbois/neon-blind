@@ -9,6 +9,7 @@ import 'react-native-reanimated';
 import { configurerAudio } from '@/src/audio/modeAudio';
 import { fichiersPolices, polices } from '@/src/polices';
 import { FournisseurCompte } from '@/src/supabase/Compte';
+import { EnvoiEnAttente } from '@/src/supabase/EnvoiEnAttente';
 import { FournisseurProfil } from '@/src/supabase/Profil';
 
 export {
@@ -60,6 +61,8 @@ export default function LayoutRacine() {
   return (
     // Le compte du joueur (Supabase) et son profil, connus de tous les écrans.
     <FournisseurCompte>
+      {/* Parties jouées hors connexion : envoyées dès que le compte est connecté. */}
+      <EnvoiEnAttente />
       <FournisseurProfil>
         <ThemeProvider value={themeNeon}>
           <StatusBar style="light" />

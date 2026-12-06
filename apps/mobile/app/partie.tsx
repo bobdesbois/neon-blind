@@ -22,6 +22,7 @@ import { PanneauErreur } from '@/src/composants/partie/PanneauErreur';
 import { couleurRevelation, PanneauRevelation } from '@/src/composants/partie/PanneauRevelation';
 import { PochetteRevelee } from '@/src/composants/partie/PochetteRevelee';
 import { EcranResultats } from '@/src/composants/resultats/EcranResultats';
+import { useEnregistrementSolo } from '@/src/partie/useEnregistrementSolo';
 import { usePartieSolo } from '@/src/partie/usePartieSolo';
 import { useNavigationUnique } from '@/src/navigation/useNavigationUnique';
 import { nombreOuDefaut, themeValide } from '@/src/partie/parametres';
@@ -42,12 +43,14 @@ export default function EcranPartie() {
     nombreManches: nombreOuDefaut(parametres.manches, NOMBRE_MANCHES.defaut),
     dureeEcouteS: nombreOuDefaut(parametres.duree, DUREE_ECOUTE_S.defaut),
   });
-  const { partie, manche, connexionPerdue, musiqueEnCours, pochette, pochettes } = solo;
+  const { partie, idPartie, manche, connexionPerdue, musiqueEnCours, pochette, pochettes } = solo;
   const { choisirTitre, choisirArtiste, rejouer } = solo;
   const { phase } = partie;
   const terminee = phase === 'terminee';
   /** Plus aucune manche jouable : extraits impossibles à charger (connexion ?). */
   const enErreur = connexionPerdue || partie.manches.length === 0;
+  // Partie finie (et vraiment jouée) : elle part dans « Mes stats ».
+  const enregistrement = useEnregistrementSolo(idPartie, terminee && !enErreur ? partie : null);
 
   /** Retour à l'accueil, une seule fois même si on appuie plusieurs fois. */
   const unique = useNavigationUnique();
@@ -85,7 +88,13 @@ export default function EcranPartie() {
           {enErreur ? (
             <PanneauErreur onReessayer={rejouer} onAccueil={retourAccueil} />
           ) : terminee || !manche ? (
-            <EcranResultats partie={partie} pochettes={pochettes} onRejouer={rejouer} onAccueil={retourAccueil} />
+            <EcranResultats
+              partie={partie}
+              pochettes={pochettes}
+              enregistrement={enregistrement}
+              onRejouer={rejouer}
+              onAccueil={retourAccueil}
+            />
           ) : (
             <>
               <EnTetePartie

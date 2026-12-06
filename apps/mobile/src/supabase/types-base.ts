@@ -73,11 +73,108 @@ export type Database = {
         }
         Relationships: []
       }
+      solo_games: {
+        Row: {
+          artistes_trouves: number
+          duree_ecoute_s: number
+          id: string
+          jouee_le: string
+          nombre_manches: number
+          recue_le: string
+          score: number
+          temps_moyen_titre_ms: number | null
+          theme: string
+          titres_trouves: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          artistes_trouves: number
+          duree_ecoute_s: number
+          id: string
+          jouee_le: string
+          nombre_manches: number
+          recue_le?: string
+          score: number
+          temps_moyen_titre_ms?: number | null
+          theme: string
+          titres_trouves: number
+          user_id: string
+        }
+        Update: {
+          artistes_trouves?: number
+          duree_ecoute_s?: number
+          id?: string
+          jouee_le?: string
+          nombre_manches?: number
+          recue_le?: string
+          score?: number
+          temps_moyen_titre_ms?: number | null
+          theme?: string
+          titres_trouves?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solo_games_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      solo_rounds: {
+        Row: {
+          artiste_juste: boolean | null
+          deezer_id: number
+          game_id: string
+          numero: number
+          points_artiste: number
+          points_titre: number
+          temps_artiste_ms: number | null
+          temps_titre_ms: number | null
+          titre_juste: boolean | null
+        }
+        ComputedFields: never
+        Insert: {
+          artiste_juste?: boolean | null
+          deezer_id: number
+          game_id: string
+          numero: number
+          points_artiste: number
+          points_titre: number
+          temps_artiste_ms?: number | null
+          temps_titre_ms?: number | null
+          titre_juste?: boolean | null
+        }
+        Update: {
+          artiste_juste?: boolean | null
+          deezer_id?: number
+          game_id?: string
+          numero?: number
+          points_artiste?: number
+          points_titre?: number
+          temps_artiste_ms?: number | null
+          temps_titre_ms?: number | null
+          titre_juste?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solo_rounds_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "solo_games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      enregistrer_partie_solo: { Args: { partie: Json }; Returns: undefined }
       pseudo_provisoire: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {

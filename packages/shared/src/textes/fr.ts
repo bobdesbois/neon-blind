@@ -172,6 +172,12 @@ export const fr = {
     /** Ex. « Temps moyen pour trouver un titre : 3,2 s ». */
     tempsMoyen: (secondes: string) => `Temps moyen pour trouver un titre : ${secondes} s`,
     releve: 'Ton relevé des manches',
+    /** État de l'enregistrement de la partie dans « Mes stats ». */
+    enregistrement: {
+      envoi: 'Enregistrement de la partie…',
+      enregistree: 'Partie enregistrée dans tes stats',
+      enAttente: 'Hors connexion : la partie sera enregistrée plus tard',
+    },
     puceTitre: 'Titre',
     puceArtiste: 'Artiste',
     rejouer: 'Rejouer',

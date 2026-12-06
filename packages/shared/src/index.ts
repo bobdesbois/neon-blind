@@ -6,6 +6,7 @@
 export * from './alea';
 export * from './catalogue';
 export * from './catalogue-test';
+export * from './enregistrement';
 export * from './format';
 export * from './partie';
 export * from './pays';

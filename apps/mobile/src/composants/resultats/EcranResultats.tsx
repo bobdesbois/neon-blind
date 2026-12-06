@@ -8,7 +8,8 @@ import {
   resumerPartie,
   textes,
 } from '@neon-blind/shared';
-import { StyleSheet, Text, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { useCompteur } from '@/src/animations/useCompteur';
@@ -18,12 +19,15 @@ import { LigneManche } from '@/src/composants/resultats/LigneManche';
 import { TitreNeon } from '@/src/composants/TitreNeon';
 import { icones } from '@/src/icones';
 import { lueur } from '@/src/neon';
+import type { EtatEnregistrement } from '@/src/partie/useEnregistrementSolo';
 import { polices } from '@/src/polices';
 
 type Props = {
   partie: Partie;
   /** Pochettes des morceaux joués, par identifiant Deezer. */
   pochettes: ReadonlyMap<number, string | null>;
+  /** Où en est l'enregistrement de la partie dans « Mes stats ». */
+  enregistrement: EtatEnregistrement;
   onRejouer: () => void;
   onAccueil: () => void;
 };
@@ -40,7 +44,7 @@ function appreciation(trouves: number, total: number): string {
 }
 
 /** Écran Résultats d'une partie Solo : score final, chiffres clés et relevé des manches. */
-export function EcranResultats({ partie, pochettes, onRejouer, onAccueil }: Props) {
+export function EcranResultats({ partie, pochettes, enregistrement, onRejouer, onAccueil }: Props) {
   const t = textes.resultats;
   const resume = resumerPartie(partie);
   const scoreAffiche = useCompteur(resume.score);
@@ -84,10 +88,28 @@ export function EcranResultats({ partie, pochettes, onRejouer, onAccueil }: Prop
         </CarteNeon>
       </View>
 
+      <LigneEnregistrement etat={enregistrement} />
+
       <View style={styles.boutons}>
         <BoutonPrincipal titre={t.rejouer} icone={icones.jouer} onPress={onRejouer} />
         <BoutonSecondaire titre={t.accueil} onPress={onAccueil} />
       </View>
+    </View>
+  );
+}
+
+/** « Partie enregistrée dans tes stats ✓ », ou en cours, ou en attente (hors connexion). */
+function LigneEnregistrement({ etat }: { etat: EtatEnregistrement }) {
+  const t = textes.resultats.enregistrement;
+  if (etat === 'aucun') return null;
+  return (
+    <View style={styles.ligneEnregistrement}>
+      {etat === 'envoi' && <ActivityIndicator size="small" color={couleurs.texteDiscret} />}
+      {etat === 'enregistree' && <SymbolView name={icones.valide} tintColor={couleurs.vert} size={16} />}
+      {etat === 'enAttente' && <SymbolView name={icones.horsLigne} tintColor={couleurs.texteDiscret} size={16} />}
+      <Text style={[styles.texteEnregistrement, etat === 'enregistree' && styles.texteEnregistree]}>
+        {etat === 'envoi' ? t.envoi : etat === 'enregistree' ? t.enregistree : t.enAttente}
+      </Text>
     </View>
   );
 }
@@ -173,6 +195,21 @@ const styles = StyleSheet.create({
   separateur: {
     borderTopWidth: 1,
     borderTopColor: couleurs.bordure,
+  },
+  ligneEnregistrement: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: espacements.s,
+  },
+  texteEnregistrement: {
+    flexShrink: 1,
+    color: couleurs.texteDiscret,
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  texteEnregistree: {
+    color: couleurs.vert,
   },
   boutons: {
     gap: espacements.m,
