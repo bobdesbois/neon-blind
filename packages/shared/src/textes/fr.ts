@@ -56,6 +56,45 @@ export const fr = {
 
   stats: {
     titre: 'Mes stats',
+    chargement: 'Calcul de tes stats…',
+    erreur: 'Stats indisponibles (connexion ?).',
+    reessayer: 'Réessayer',
+    vide: 'Aucune partie pour l’instant. Lance une Partie express : tes stats apparaîtront ici !',
+    /** Ex. « Depuis le 6 déc. · 120 extraits écoutés ». */
+    depuis: (date: string, extraits: string) => `Depuis le ${date} · ${extraits} extraits écoutés`,
+    parties: 'Parties',
+    reussite: 'Réussite',
+    tempsMoyen: 'Temps moyen',
+    /** Ex. « 2,4 s ». */
+    secondes: (secondes: string) => `${secondes} s`,
+    parTheme: 'Par thème',
+    /** Ex. « 7 / 10 titres ». */
+    titresSur: (trouves: number, total: number) => `${trouves} / ${total} titres`,
+    records: 'Records',
+    meilleurScore: 'Meilleur score',
+    plusLongueSerie: 'Plus longue série',
+    /** Ex. « titres d'affilée ». */
+    affilee: (nombre: number) => (nombre > 1 ? 'titres trouvés d’affilée' : 'titre trouvé d’affilée'),
+    dernieresParties: 'Dernières parties',
+    /** Ex. « 3/5 titres ». */
+    titresCourt: (trouves: number, total: number) => `${trouves}/${total} titres`,
+  },
+
+  dates: {
+    moisCourts: [
+      'janv.',
+      'févr.',
+      'mars',
+      'avr.',
+      'mai',
+      'juin',
+      'juil.',
+      'août',
+      'sept.',
+      'oct.',
+      'nov.',
+      'déc.',
+    ],
   },
 
   tv: {

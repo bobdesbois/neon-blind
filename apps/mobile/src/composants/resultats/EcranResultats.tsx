@@ -1,5 +1,4 @@
 import {
-  arrondis,
   couleurs,
   espacements,
   formaterNombre,
@@ -17,8 +16,8 @@ import { BoutonPrincipal, BoutonSecondaire } from '@/src/composants/BoutonsNeon'
 import { CarteNeon } from '@/src/composants/CarteNeon';
 import { LigneManche } from '@/src/composants/resultats/LigneManche';
 import { TitreNeon } from '@/src/composants/TitreNeon';
+import { TuileChiffre } from '@/src/composants/TuileChiffre';
 import { icones } from '@/src/icones';
-import { lueur } from '@/src/neon';
 import type { EtatEnregistrement } from '@/src/partie/useEnregistrementSolo';
 import { polices } from '@/src/polices';
 
@@ -64,9 +63,9 @@ export function EcranResultats({ partie, pochettes, enregistrement, onRejouer, o
       </CarteNeon>
 
       <View style={styles.tuiles}>
-        <Tuile libelle={t.tuileTitres} valeur={`${resume.titresTrouves}/${resume.nombreManches}`} couleur={couleurs.cyan} />
-        <Tuile libelle={t.tuileArtistes} valeur={`${resume.artistesTrouves}/${resume.nombreManches}`} couleur={couleurs.violet} />
-        <Tuile libelle={t.tuileVitesse} valeur={`+${formaterNombre(resume.bonusVitesse)}`} couleur={couleurs.vert} />
+        <TuileChiffre libelle={t.tuileTitres} valeur={`${resume.titresTrouves}/${resume.nombreManches}`} couleur={couleurs.cyan} />
+        <TuileChiffre libelle={t.tuileArtistes} valeur={`${resume.artistesTrouves}/${resume.nombreManches}`} couleur={couleurs.violet} />
+        <TuileChiffre libelle={t.tuileVitesse} valeur={`+${formaterNombre(resume.bonusVitesse)}`} couleur={couleurs.vert} />
       </View>
       {resume.tempsMoyenTitreMs !== null && (
         <Text style={styles.tempsMoyen}>{t.tempsMoyen(formaterSecondes(resume.tempsMoyenTitreMs))}</Text>
@@ -114,16 +113,6 @@ function LigneEnregistrement({ etat }: { etat: EtatEnregistrement }) {
   );
 }
 
-/** Tuile d'un chiffre clé (ex. « Titres 7/10 »). */
-function Tuile({ libelle, valeur, couleur }: { libelle: string; valeur: string; couleur: string }) {
-  return (
-    <View style={[styles.tuile, { borderColor: couleur, boxShadow: lueur(couleur, 10, 0.35) }]}>
-      <Text style={[styles.valeurTuile, { color: couleur, textShadowColor: couleur }]}>{valeur}</Text>
-      <Text style={styles.libelleTuile}>{libelle}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   ecran: {
     gap: espacements.l,
@@ -158,27 +147,6 @@ const styles = StyleSheet.create({
   tuiles: {
     flexDirection: 'row',
     gap: espacements.s,
-  },
-  tuile: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 2,
-    paddingVertical: espacements.m,
-    borderRadius: arrondis.moyen,
-    borderWidth: 1,
-    backgroundColor: couleurs.carte,
-  },
-  valeurTuile: {
-    fontFamily: polices.titre,
-    fontSize: 22,
-    textShadowRadius: 10,
-  },
-  libelleTuile: {
-    color: couleurs.texteDiscret,
-    fontFamily: polices.semiGras,
-    fontSize: 10,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
   },
   tempsMoyen: {
     marginTop: -espacements.s,

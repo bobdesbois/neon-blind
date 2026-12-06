@@ -175,6 +175,7 @@ export type Database = {
     }
     Functions: {
       enregistrer_partie_solo: { Args: { partie: Json }; Returns: undefined }
+      mes_stats_solo: { Args: Record<PropertyKey, never>; Returns: Json }
       pseudo_provisoire: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
