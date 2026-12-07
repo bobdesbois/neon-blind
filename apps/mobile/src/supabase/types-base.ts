@@ -42,6 +42,19 @@ export type Database = {
   }
   public: {
     Tables: {
+      catalogue_themes: {
+        Row: {
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+        }
+        Update: {
+          id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar: string
@@ -169,13 +182,74 @@ export type Database = {
           },
         ]
       }
+      tracks: {
+        Row: {
+          actif: boolean
+          annee: number | null
+          artiste: string
+          created_at: string
+          deezer_id: number
+          themes: string[]
+          titre: string
+          updated_at: string
+          youtube_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actif?: boolean
+          annee?: number | null
+          artiste: string
+          created_at?: string
+          deezer_id: number
+          themes?: string[]
+          titre: string
+          updated_at?: string
+          youtube_id?: string | null
+        }
+        Update: {
+          actif?: boolean
+          annee?: number | null
+          artiste?: string
+          created_at?: string
+          deezer_id?: number
+          themes?: string[]
+          titre?: string
+          updated_at?: string
+          youtube_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      appartient_au_theme: {
+        Args: { p_annee: number; p_theme: string; p_themes: string[] }
+        Returns: boolean
+      }
       enregistrer_partie_solo: { Args: { partie: Json }; Returns: undefined }
       mes_stats_solo: { Args: Record<PropertyKey, never>; Returns: Json }
+      morceaux_du_theme: {
+        Args: { p_theme: string }
+        Returns: {
+          actif: boolean
+          annee: number | null
+          artiste: string
+          created_at: string
+          deezer_id: number
+          themes: string[]
+          titre: string
+          updated_at: string
+          youtube_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "tracks"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       pseudo_provisoire: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {

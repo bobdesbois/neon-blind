@@ -38,6 +38,7 @@ Toutes se lancent **à la racine** du projet.
 - `npm run typecheck` — vérifie TypeScript dans tous les projets
 - `npm test` — lance les tests automatiques (Vitest) des règles du jeu (`packages/shared/src/*.test.ts`)
 - `npm run catalogue` — réimporte le catalogue de test depuis l'API Deezer : lit la sélection `scripts/catalogue/selection-test.ts`, écrit `packages/shared/src/donnees/catalogue-test.json` (puis relancer `npm test`)
+- `npm run catalogue:base` — écrit une **nouvelle migration** qui copie ce catalogue (et la liste des thèmes) dans la table `tracks` de la base ; l'envoyer ensuite avec `npx supabase db push --remote`. À refaire après chaque `npm run catalogue`
 - `npm run pays` — refabrique la liste des pays et régions en français (`packages/shared/src/donnees/pays.json`) depuis les listes ISO installées avec Linux (paquet `iso-codes`)
 - `npm run build --workspace=@neon-blind/tv` — construit la page TV pour la mise en ligne (`apps/tv/dist`)
 - `cd apps/mobile && npx expo install <paquet>` — ajoute une bibliothèque à l'app, en version compatible Expo
@@ -77,3 +78,8 @@ Toutes se lancent **à la racine** du projet.
 - **Stats** : fonction `mes_stats_solo()` (security invoker, la RLS s'applique), lue par `src/supabase/stats.ts`, écran `app/(onglets)/stats.tsx` (rechargé à chaque ouverture de l'onglet).
 - **Sécurité vérifiée** (6/12/2026) : RLS sur toutes les tables, visiteur non connecté refusé partout (testé via l'API publique), chaque joueur ne lit que ses données, aucun ajout/suppression direct. Les avertissements restants de `npx supabase db advisors --remote` sont attendus (accès des comptes anonymes à leurs propres données, fonction d'enregistrement appelable, protection des mots de passe non utilisée).
 - **Derniers réglages Solo** retenus sur le téléphone (`src/partie/derniersReglages.ts`), ajustés par `ajusterDureeEcoute`/`ajusterNombreManches` (shared).
+
+## Repères techniques (étape 3 : multijoueur en ligne)
+- **Catalogue dans la base** : tables `tracks` (mêmes champs que `Morceau`, plus `actif` : un morceau retiré est désactivé, jamais effacé) et `catalogue_themes` (copie de `THEMES`). **Illisibles par les téléphones** (RLS sans politique, aucun droit pour `anon`/`authenticated`) : seules les fonctions de la base s'en servent. Données envoyées par `npm run catalogue:base` (`scripts/catalogue/vers-base.ts`), jamais écrites à la main.
+- `appartient_au_theme(annee, themes, theme)` / `morceaux_du_theme(theme)` (SQL) refont la règle de `appartientAuTheme` (shared) : **toute modification se fait aux deux endroits**. Vérifié le 7/12/2026 : mêmes morceaux pour les 10 thèmes.
+- `db query --read-only` ne peut pas appeler les fonctions internes (droits retirés) : pour les vérifier, recopier leur règle dans la requête.
