@@ -42,6 +42,8 @@ export const fr = {
     parDefaut: 'Par défaut',
     /** Ex. « 15 s ». */
     secondes: (secondes: number) => `${secondes} s`,
+    /** Unité affichée à côté du grand chiffre de la durée. */
+    uniteSecondes: 's',
     nombreManches: 'Nombre de manches',
     /** Sous les choix grisés, quand le thème n'a pas assez d'extraits. */
     manchesLimitees: (max: number) => `Ce thème a ${max} extraits : pas plus de manches que ça`,

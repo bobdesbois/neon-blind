@@ -66,8 +66,14 @@ export function FournisseurCompte({ children }: { children: ReactNode }) {
     void seConnecter();
 
     // Suit les changements (connexion renouvelée, compte supprimé…).
-    const { data: abonnement } = supabase.auth.onAuthStateChange((_evenement, session) => {
+    const { data: abonnement } = supabase.auth.onAuthStateChange((evenement, session) => {
       if (session) setEtat(depuisSession(session));
+      else if (evenement === 'SIGNED_OUT') {
+        // Compte déconnecté (ex. supprimé depuis Supabase) : on repart avec un nouveau compte invité.
+        // (Hors de l'écouteur : Supabase déconseille d'y appeler directement ses fonctions.)
+        setEtat({ statut: 'connexion' });
+        setTimeout(() => void seConnecter(), 0);
+      }
     });
 
     // Retour dans l'app : si on était hors ligne, on réessaie tout de suite.

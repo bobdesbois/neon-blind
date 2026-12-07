@@ -1,5 +1,6 @@
 import { AVATAR_DEFAUT, type AvatarId, estAvatar } from '@neon-blind/shared';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { supabase } from '@/src/supabase/client';
 import { useCompte } from '@/src/supabase/Compte';
@@ -72,6 +73,16 @@ export function FournisseurProfil({ children }: { children: ReactNode }) {
     setEtat({ statut: 'chargement' });
     setNumeroLecture((n) => n + 1);
   }, []);
+
+  // Profil illisible (ex. app ouverte sans réseau) : on réessaie à chaque retour dans l'app.
+  const enErreur = etat.statut === 'erreur';
+  useEffect(() => {
+    if (!enErreur) return;
+    const abonnement = AppState.addEventListener('change', (etatApp) => {
+      if (etatApp === 'active') recharger();
+    });
+    return () => abonnement.remove();
+  }, [enErreur, recharger]);
 
   const enregistrer = useCallback(
     async (profil: Profil) => {

@@ -103,7 +103,7 @@ export default function EcranReglages() {
             </View>
             <Text style={styles.valeur}>
               {dureeEcouteS}
-              <Text style={styles.unite}> s</Text>
+              <Text style={styles.unite}> {t.uniteSecondes}</Text>
             </Text>
             <CurseurNeon
               valeur={dureeEcouteS}
