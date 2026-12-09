@@ -17,6 +17,7 @@ import { AvatarNeon } from '@/src/composants/AvatarNeon';
 import { BoutonPrincipal, BoutonSecondaire } from '@/src/composants/BoutonsNeon';
 import { CarteNeon } from '@/src/composants/CarteNeon';
 import { FondNeon } from '@/src/composants/FondNeon';
+import { PartieEnLigne } from '@/src/composants/partie/PartieEnLigne';
 import { TitreNeon } from '@/src/composants/TitreNeon';
 import { icones } from '@/src/icones';
 import { useNavigationUnique } from '@/src/navigation/useNavigationUnique';
@@ -56,6 +57,11 @@ export default function EcranSalon() {
 
   const fermer = () => router.back();
 
+  // La partie a démarré : l'écran de jeu remplace la salle d'attente.
+  if (etat.statut === 'pret' && (etat.salon.statut === 'en_cours' || etat.salon.statut === 'terminee')) {
+    return <PartieEnLigne salon={etat.salon} onQuitter={fermer} />;
+  }
+
   let contenu: ReactNode;
   if (etat.statut === 'pret') {
     const salon = etat.salon;
@@ -81,7 +87,6 @@ export default function EcranSalon() {
             maintenantServeurMs={maintenantServeurMs}
             onLancer={() => void lancer()}
             onSolo={unique(() => router.replace({ pathname: '/partie', params: { theme: salon.theme } }))}
-            onRetour={fermer}
           />
         </View>
 
@@ -166,25 +171,12 @@ type PropsEtat = {
   maintenantServeurMs: number;
   onLancer: () => void;
   onSolo: () => void;
-  onRetour: () => void;
 };
 
-/** Le cœur de l'écran : compte à rebours, attente, « Lancer maintenant » ou « C'est parti ». */
-function EtatDuSalon({ salon, estCreateur, maintenantServeurMs, onLancer, onSolo, onRetour }: PropsEtat) {
+/** Le cœur de l'écran : compte à rebours, attente d'autres joueurs, ou « Lancer maintenant ». */
+function EtatDuSalon({ salon, estCreateur, maintenantServeurMs, onLancer, onSolo }: PropsEtat) {
   const t = textes.salon;
   const nombre = salon.joueurs.length;
-
-  if (salon.statut === 'en_cours') {
-    return (
-      <>
-        <TitreNeon variante="ecran" couleurLueur={couleurs.vert} style={styles.cestParti}>
-          {t.cestParti}
-        </TitreNeon>
-        <Text style={styles.message}>{t.cestPartiDetail}</Text>
-        <BoutonSecondaire titre={t.retour} onPress={onRetour} style={styles.boutonLarge} />
-      </>
-    );
-  }
 
   if (salon.prive) {
     if (!estCreateur) {
@@ -316,9 +308,6 @@ const styles = StyleSheet.create({
     fontSize: 56,
     textShadowColor: couleurs.cyan,
     textShadowRadius: 16,
-  },
-  cestParti: {
-    textAlign: 'center',
   },
   boutonLarge: {
     alignSelf: 'stretch',

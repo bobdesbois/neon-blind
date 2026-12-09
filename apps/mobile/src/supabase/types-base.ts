@@ -119,6 +119,49 @@ export type Database = {
           },
         ]
       }
+      room_rounds: {
+        Row: {
+          choix_titres: string[]
+          debut_le: string
+          deezer_id: number
+          fin_ecoute_le: string
+          numero: number
+          room_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          choix_titres: string[]
+          debut_le: string
+          deezer_id: number
+          fin_ecoute_le: string
+          numero: number
+          room_id: string
+        }
+        Update: {
+          choix_titres?: string[]
+          debut_le?: string
+          deezer_id?: number
+          fin_ecoute_le?: string
+          numero?: number
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_rounds_deezer_id_fkey"
+            columns: ["deezer_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["deezer_id"]
+          },
+          {
+            foreignKeyName: "room_rounds_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rooms: {
         Row: {
           code: string
@@ -321,11 +364,18 @@ export type Database = {
         }
         Returns: string
       }
+      deezer_id_pour_extrait: {
+        Args: { p_numero: number; p_room: string; p_user: string }
+        Returns: number
+      }
+      demarrer_salon: { Args: { p_room: string }; Returns: undefined }
       enregistrer_partie_solo: { Args: { partie: Json }; Returns: undefined }
       entrer_dans_salon: { Args: { p_room: string }; Returns: undefined }
       est_membre_salon: { Args: { p_room: string }; Returns: boolean }
       etat_salon: { Args: { p_room: string }; Returns: Json }
+      heure_serveur: { Args: Record<PropertyKey, never>; Returns: string }
       lancer_salon: { Args: { p_room: string }; Returns: boolean }
+      manches_salon: { Args: { p_room: string }; Returns: Json }
       membre_du_canal: { Args: { p_canal: string }; Returns: boolean }
       mes_stats_solo: { Args: Record<PropertyKey, never>; Returns: Json }
       morceaux_du_theme: {
@@ -360,6 +410,7 @@ export type Database = {
         Args: { p_room: string; p_user: string }
         Returns: undefined
       }
+      terminer_salon: { Args: { p_room: string }; Returns: boolean }
       theme_jouable: { Args: { p_theme: string }; Returns: boolean }
     }
     Enums: {

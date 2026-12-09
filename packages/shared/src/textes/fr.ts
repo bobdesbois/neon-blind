@@ -80,6 +80,31 @@ export const fr = {
     },
   },
 
+  partieEnLigne: {
+    synchronisation: 'Réglage de l’horloge sur le serveur…',
+    commenceDans: 'La partie commence dans',
+    uniteSecondes: 's',
+    chargementChoix: 'Chargement des choix…',
+    extraitIndisponible: 'Extrait indisponible pour cette manche',
+    /** Ex. « Ta réponse : Footloose ». */
+    taReponse: (choix: string) => `Ta réponse : ${choix}`,
+    verificationBientot: 'La base vérifiera les réponses à la prochaine étape du projet.',
+    finEcoute: 'Fin de l’écoute',
+    revelationBientot: 'La bonne réponse s’affichera ici à la prochaine étape du projet.',
+    /** Ex. « Manche suivante dans 6 s ». */
+    mancheSuivanteDans: (secondes: number) => `Manche suivante dans ${secondes} s`,
+    derniereManche: 'C’était la dernière manche',
+    terminee: 'Partie terminée',
+    termineeDetail: 'Le classement et le podium arriveront à une prochaine étape du projet.',
+    retour: 'Retour',
+    quitter: {
+      titre: 'Quitter la partie ?',
+      message: 'Les autres joueurs continueront sans toi.',
+      confirmer: 'Quitter',
+      annuler: 'Continuer',
+    },
+  },
+
   salon: {
     quitter: 'Quitter le salon',
     code: 'Code du salon',
@@ -107,8 +132,6 @@ export const fr = {
     lancerDetail: (nombre: number) => `${nombre} joueurs prêts`,
     /** Ex. « Ninon lancera la partie ». */
     attenteCreateur: (pseudo: string) => `${pseudo} lancera la partie`,
-    cestParti: 'C’est parti !',
-    cestPartiDetail: 'Les manches en ligne arriveront à la prochaine étape du projet.',
     retour: 'Retour',
     absent: 'Tu n’es plus dans ce salon.',
     chargement: 'Entrée dans le salon…',

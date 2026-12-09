@@ -13,6 +13,12 @@ export type EtatLecteur = 'vide' | 'chargement' | 'pret' | 'lecture' | 'pause' |
 
 type Options = {
   /**
+   * Où chercher un extrait, à partir de sa « clé » (numéro). Par défaut : chez Deezer, la clé étant
+   * le numéro Deezer du morceau (Solo). En ligne : la clé est le numéro de la manche, et l'extrait
+   * vient de l'Edge Function « extrait » (le téléphone ne connaît pas le morceau).
+   */
+  recuperer?: (cle: number) => Promise<InfosExtrait>;
+  /**
    * Appelé quand le son démarre VRAIMENT (pas au moment de l'appui) :
    * `debutMs` = heure du début de l'extrait, sert de départ au chrono de la manche.
    */
@@ -32,7 +38,7 @@ function prechargerPochette(pochette: string | null) {
  * Lecteur d'extraits Deezer : charge un morceau (et sa pochette), précharge le suivant, joue,
  * et repère l'instant réel où le son démarre.
  */
-export function useLecteurExtrait({ onDemarrage }: Options = {}) {
+export function useLecteurExtrait({ onDemarrage, recuperer = recupererExtrait }: Options = {}) {
   // Mises à jour de l'état toutes les 50 ms : assez précis pour le chrono.
   const lecteur = useAudioPlayer(null, { updateInterval: 50 });
   const statut = useAudioPlayerStatus(lecteur);
@@ -51,6 +57,8 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
   const minuterieEchec = useRef<ReturnType<typeof setTimeout> | null>(null);
   const surDemarrage = useRef(onDemarrage);
   surDemarrage.current = onDemarrage;
+  const recuperateur = useRef(recuperer);
+  recuperateur.current = recuperer;
 
   const annulerMinuterie = () => {
     if (minuterieEchec.current) {
@@ -59,9 +67,9 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
     }
   };
 
-  /** Charge l'extrait d'un morceau (sans le jouer). */
+  /** Charge l'extrait d'un morceau (sans le jouer). `cle` : voir l'option `recuperer`. */
   const charger = useCallback(
-    async (deezerId: number) => {
+    async (cle: number) => {
       const numero = ++numeroChargement.current;
       annulerMinuterie();
       lecteur.pause();
@@ -69,12 +77,12 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
       setDebutMs(null);
       setChargementUrl(true);
       try {
-        const extrait = extraitsPrecharges.current.get(deezerId) ?? (await recupererExtrait(deezerId));
-        extraitsPrecharges.current.delete(deezerId);
+        const extrait = extraitsPrecharges.current.get(cle) ?? (await recuperateur.current(cle));
+        extraitsPrecharges.current.delete(cle);
         if (numero !== numeroChargement.current) return; // un autre chargement a été demandé entre-temps
         lecteur.replace(extrait.url);
         setSource(extrait.url);
-        setPochettes((avant) => new Map(avant).set(deezerId, extrait.pochette));
+        setPochettes((avant) => new Map(avant).set(cle, extrait.pochette));
         prechargerPochette(extrait.pochette);
       } catch (e) {
         if (numero !== numeroChargement.current) return;
@@ -87,10 +95,10 @@ export function useLecteurExtrait({ onDemarrage }: Options = {}) {
   );
 
   /** Prépare l'extrait d'un morceau et sa pochette à l'avance (pour la manche suivante). Les échecs sont ignorés ici. */
-  const precharger = useCallback(async (deezerId: number) => {
+  const precharger = useCallback(async (cle: number) => {
     try {
-      const extrait = await recupererExtrait(deezerId);
-      extraitsPrecharges.current.set(deezerId, extrait);
+      const extrait = await recuperateur.current(cle);
+      extraitsPrecharges.current.set(cle, extrait);
       prechargerPochette(extrait.pochette);
       await preload(extrait.url);
     } catch {

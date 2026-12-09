@@ -61,3 +61,42 @@ export function departPossible(s: SituationSalon): boolean {
 export function secondesAvantDepart(departPrevuMs: number, maintenantMs: number): number {
   return Math.max(0, Math.ceil((departPrevuMs - maintenantMs) / 1000));
 }
+
+/**
+ * Déroulé d'une partie en ligne. La base fixe l'heure de départ de chaque manche sur son
+ * horloge, d'un coup, au lancement :
+ *   départ de la manche n = lancement + preparationS + (n − 1) × (durée d'écoute + DUREE_REVELATION_S).
+ * Tout le monde suit le même horaire ; personne n'a besoin de « donner le signal ».
+ */
+export const PARTIE_EN_LIGNE = {
+  /** Entre le lancement et la première manche : le temps de charger le premier extrait. */
+  preparationS: 5,
+  /** Les choix et l'extrait d'une manche sont disponibles ce temps avant son départ (préchargement). */
+  prechargementS: 10,
+} as const;
+
+/** Horaire d'une manche, en ms sur l'horloge du serveur. */
+export type HoraireManche = { numero: number; debutMs: number; finEcouteMs: number };
+
+export type PhaseEnLigne =
+  | { phase: 'preparation' }
+  | { phase: 'ecoute'; numero: number }
+  | { phase: 'revelation'; numero: number }
+  | { phase: 'terminee' };
+
+/** Où en est la partie à cet instant (heure du serveur), d'après l'horaire des manches. */
+export function phaseEnLigne(
+  horaire: readonly HoraireManche[],
+  maintenantMs: number,
+  dureeRevelationS: number,
+): PhaseEnLigne {
+  // Manche en cours : la dernière déjà partie.
+  const courante = horaire
+    .filter((m) => m.debutMs <= maintenantMs)
+    .reduce<HoraireManche | null>((avant, m) => (!avant || m.debutMs > avant.debutMs ? m : avant), null);
+  if (!courante) return { phase: 'preparation' };
+  if (maintenantMs < courante.finEcouteMs) return { phase: 'ecoute', numero: courante.numero };
+  const derniere = horaire.every((m) => m.numero <= courante.numero);
+  if (derniere && maintenantMs >= courante.finEcouteMs + dureeRevelationS * 1000) return { phase: 'terminee' };
+  return { phase: 'revelation', numero: courante.numero };
+}

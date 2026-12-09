@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { codeComplet, departPossible, nettoyerCode, SALON, secondesAvantDepart } from './salon';
+import { codeComplet, departPossible, nettoyerCode, phaseEnLigne, SALON, secondesAvantDepart } from './salon';
 
 describe('nettoyerCode', () => {
   it('met en majuscules et retire espaces et caractères impossibles', () => {
@@ -48,5 +48,28 @@ describe('secondesAvantDepart', () => {
     expect(secondesAvantDepart(20_000, 0)).toBe(20);
     expect(secondesAvantDepart(20_000, 19_001)).toBe(1);
     expect(secondesAvantDepart(20_000, 25_000)).toBe(0);
+  });
+});
+
+describe('phaseEnLigne', () => {
+  // 2 manches de 15 s, révélation de 8 s : manche 1 de 5 000 à 20 000, manche 2 de 28 000 à 43 000.
+  const horaire = [
+    { numero: 1, debutMs: 5_000, finEcouteMs: 20_000 },
+    { numero: 2, debutMs: 28_000, finEcouteMs: 43_000 },
+  ];
+  const phase = (maintenantMs: number) => phaseEnLigne(horaire, maintenantMs, 8);
+
+  it('suit l’horaire : préparation, écoute, révélation, manche suivante, fin', () => {
+    expect(phase(0)).toEqual({ phase: 'preparation' });
+    expect(phase(5_000)).toEqual({ phase: 'ecoute', numero: 1 });
+    expect(phase(19_999)).toEqual({ phase: 'ecoute', numero: 1 });
+    expect(phase(20_000)).toEqual({ phase: 'revelation', numero: 1 });
+    expect(phase(28_000)).toEqual({ phase: 'ecoute', numero: 2 });
+    expect(phase(43_000)).toEqual({ phase: 'revelation', numero: 2 });
+    expect(phase(51_000)).toEqual({ phase: 'terminee' });
+  });
+
+  it('sans horaire : préparation', () => {
+    expect(phaseEnLigne([], 99_000, 8)).toEqual({ phase: 'preparation' });
   });
 });
