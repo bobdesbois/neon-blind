@@ -94,6 +94,8 @@ export default function LayoutRacine() {
             />
             {/* Partie : pas de barre de titre, ni de glissement « retour » qui quitterait la partie par erreur. */}
             <Stack.Screen name="partie" options={{ headerShown: false, gestureEnabled: false }} />
+            {/* Salle d'attente d'un salon en ligne : quitter l'écran fait quitter le salon. */}
+            <Stack.Screen name="salon" options={{ headerShown: false }} />
           </Stack>
         </ThemeProvider>
       </FournisseurProfil>

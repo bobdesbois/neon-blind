@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+
+import { codeComplet, departPossible, nettoyerCode, SALON, secondesAvantDepart } from './salon';
+
+describe('nettoyerCode', () => {
+  it('met en majuscules et retire espaces et caractères impossibles', () => {
+    expect(nettoyerCode(' k7-nx ')).toBe('K7NX');
+    expect(nettoyerCode('io01ab')).toBe('AB');
+  });
+
+  it('garde au plus 4 caractères', () => {
+    expect(nettoyerCode('ABCDEFG')).toBe('ABCD');
+  });
+});
+
+describe('codeComplet', () => {
+  it('exige 4 caractères permis', () => {
+    expect(codeComplet('K7NX')).toBe(true);
+    expect(codeComplet('K7N')).toBe(false);
+    expect(codeComplet('K7NO')).toBe(false);
+    expect(codeComplet('k7nx')).toBe(false);
+  });
+});
+
+describe('departPossible', () => {
+  const base = { prive: false, nombreJoueurs: 2, estCreateur: false, departPrevuMs: 20_000, maintenantMs: 0 };
+
+  it('salon public : seulement une fois le délai écoulé, à 2 joueurs ou plus', () => {
+    expect(departPossible(base)).toBe(false);
+    expect(departPossible({ ...base, maintenantMs: 20_000 })).toBe(true);
+    expect(departPossible({ ...base, nombreJoueurs: 1, maintenantMs: 99_000 })).toBe(false);
+  });
+
+  it('salon privé : seulement à la demande du créateur, à 2 joueurs ou plus', () => {
+    const prive = { ...base, prive: true, departPrevuMs: null };
+    expect(departPossible(prive)).toBe(false);
+    expect(departPossible({ ...prive, estCreateur: true })).toBe(true);
+    expect(departPossible({ ...prive, estCreateur: true, nombreJoueurs: 1 })).toBe(false);
+  });
+
+  it('salon plein : départ immédiat', () => {
+    expect(departPossible({ ...base, nombreJoueurs: SALON.joueursMax })).toBe(true);
+  });
+});
+
+describe('secondesAvantDepart', () => {
+  it('arrondit au-dessus et ne descend pas sous zéro', () => {
+    expect(secondesAvantDepart(20_000, 0)).toBe(20);
+    expect(secondesAvantDepart(20_000, 19_001)).toBe(1);
+    expect(secondesAvantDepart(20_000, 25_000)).toBe(0);
+  });
+});

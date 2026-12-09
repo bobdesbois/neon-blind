@@ -13,13 +13,13 @@ type PropsBouton = {
   icone?: NomIcone;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
+  /** Bouton grisé, qui ne réagit pas (ex. rien à enregistrer). */
+  desactive?: boolean;
 };
 
 type PropsBoutonPrincipal = PropsBouton & {
   /** Ligne de détail sous le titre (ex. « 10 extraits · Films · 15 s »). */
   detail?: string;
-  /** Bouton grisé, qui ne réagit pas (ex. rien à enregistrer). */
-  desactive?: boolean;
 };
 
 /** Gros bouton rose lumineux en forme de pilule, pour l'action principale d'un écran. */
@@ -53,7 +53,7 @@ export function BoutonPrincipal({ titre, detail, icone, onPress, style, desactiv
 }
 
 /** Petit bouton discret, à bordure fine (ex. Solo / Local / En ligne). */
-export function BoutonSecondaire({ titre, icone, onPress, style }: PropsBouton) {
+export function BoutonSecondaire({ titre, icone, onPress, style, desactive = false }: PropsBouton) {
   const { styleAnime, auDebutAppui, aLaFinAppui } = useAppuiAnime(0.94);
 
   return (
@@ -61,11 +61,13 @@ export function BoutonSecondaire({ titre, icone, onPress, style }: PropsBouton) 
       onPress={onPress}
       onPressIn={auDebutAppui}
       onPressOut={aLaFinAppui}
+      disabled={desactive}
       accessibilityRole="button"
       accessibilityLabel={titre}
+      accessibilityState={{ disabled: desactive }}
       style={style}
     >
-      <Animated.View style={[styles.secondaire, styleAnime]}>
+      <Animated.View style={[styles.secondaire, desactive && styles.desactive, styleAnime]}>
         {icone && <SymbolView name={icone} tintColor={couleurs.texteDiscret} size={16} />}
         <Text style={styles.titreSecondaire}>{titre}</Text>
       </Animated.View>

@@ -60,7 +60,7 @@ Les mauvais choix proposés viennent **du même thème** (et, pour les décennie
 - Bouton **« Lancer maintenant »** pour le créateur d'un salon privé.
 - Liste des joueurs en direct (Supabase Presence).
 - Le téléphone du créateur surveille le délai et déclenche le départ. **Si le créateur se déconnecte, un autre joueur reprend ce rôle automatiquement.**
-- **[À valider]** Partie rapide seul à la fin du délai : continuer d'attendre, ou proposer de jouer en solo ?
+- Partie rapide seul à la fin du délai : on continue d'attendre (décidé le 7/12/2026), avec « Jouer en solo en attendant ».
 - **Création/connexion sans doublons** : une seule fonction Postgres `join_or_create_quick_room(theme)` cherche et réserve une place de façon atomique (`SELECT … FOR UPDATE SKIP LOCKED`), sinon crée le salon. Deux joueurs qui cliquent en même temps se retrouvent dans le même salon.
 
 ### Synchronisation et équité
@@ -114,7 +114,7 @@ Référence : `docs/design/maquette-neon.png`.
 | 4 | Partage du code + page `join` sur GitHub Pages + QR code | Inviter via WhatsApp |
 | 5 | **TV** : recopie d'écran, puis Web Receiver Cast, puis AirPlay second écran | Partie sur la TV avec 2 télécommandes |
 | 6 | Classements hebdo/mensuels région/pays/monde + pg_cron | Remise à zéro simulée |
-| 7 | Catalogue complet par thème, finitions, publication | — |
+| 7 | Catalogue complet par thème (voir ci-dessous), finitions, publication | — |
 
 ### Avancement
 - **Étape 0 — terminée.**
@@ -124,3 +124,11 @@ Référence : `docs/design/maquette-neon.png`.
   - Reste en suspens : clip YouTube à la révélation (reporté, pochette seule pour l'instant) ; années 2020 injouables (5 morceaux seulement) ; autres styles que Rock à ajouter ; valeurs [À valider] du barème et de la révélation.
 - **Étape 2 — terminée le 6/12/2026.** Projet Supabase en ligne dédié ; compte **invité** (anonyme) créé automatiquement ; profil (pseudo, 12 avatars néon, pays ISO 3166-1 et région ISO 3166-2 en français) ; parties Solo enregistrées (file d'attente hors connexion, score recalculé par la base) ; écran « Mes stats » (réussite, temps moyen, par thème, records, dernières parties) ; derniers réglages Solo mémorisés. Tables : `profiles`, `solo_games`, `solo_rounds`.
   - Reste en suspens : sécuriser le compte invité (e-mail, connexion Apple/Google) pour ne pas le perdre en changeant de téléphone ; modération des pseudos ; protection anti-robots (CAPTCHA) sur la création de comptes avant la publication ; catalogue toujours dans l'app (table `tracks` à l'étape 3).
+- **Étape 3 — en cours.** 3.1 (7/12/2026) : catalogue copié dans la base (tables `tracks` et `catalogue_themes`, illisibles par les téléphones), envoyé par `npm run catalogue:base`.
+  - 3.2 (7/12/2026) : onglet « En ligne » (partie rapide, salon privé, rejoindre avec un code) et salle d'attente en direct (tables `rooms`, `room_players`). Décisions : chaque téléphone peut demander le départ, la base n'accepte que si c'est l'heure (pas de « téléphone du créateur » qui surveille) ; salon privé réglable par son créateur (durée d'écoute, nombre de manches) et sans départ automatique, lancé par lui ; partie rapide aux réglages par défaut (15 s, 10 manches) pour regrouper les joueurs ; bouton « En ligne » retiré des « Autres modes » de l'accueil (doublon de l'onglet) ; partie rapide seul : on continue d'attendre, avec « Jouer en solo en attendant » (qui, pour l'instant, quitte le salon).
+  - Ordre revu : 3.3 manches synchronisées **et** fonction « extrait » (elle a besoin des manches), 3.4 réponses validées par la base et révélation, 3.5 résultats à plusieurs, 3.6 robustesse (joueurs qui disparaissent, salons abandonnés), 3.7 vérification finale.
+
+> À prévoir à l'étape 7 — **le catalogue en grand** (la base tient sans problème des dizaines de milliers de fiches : ~200 octets par morceau, pas d'audio) :
+> - **Choisir les morceaux** : importer en masse depuis des listes Deezer (tops par décennie, playlists par style, musiques de films…), puis filtrer automatiquement (morceaux peu écoutés, doublons, versions live, reprises, karaoké, comme `npm run catalogue`). Un blind test n'est amusant qu'avec des titres connus : pas question de « tout prendre ».
+> - **Envoyer seulement les changements** : au-delà d'environ 1 000 morceaux, `npm run catalogue:base` ne doit plus réécrire tout le catalogue à chaque migration, mais seulement les morceaux ajoutés, modifiés ou retirés.
+> - **Solo branché sur la base** : au-delà de quelques milliers de morceaux, le Solo demande ses morceaux à la base au lieu de les embarquer dans l'app (permet aussi d'ajouter des morceaux sans republier l'app).

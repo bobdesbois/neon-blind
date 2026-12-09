@@ -13,6 +13,7 @@ export * from './pays';
 export * from './points';
 export * from './profil';
 export * from './regles';
+export * from './salon';
 export * from './theme';
 export * from './themes-musicaux';
 export type { Textes } from './textes/fr';

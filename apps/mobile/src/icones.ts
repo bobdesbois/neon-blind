@@ -27,7 +27,9 @@ export const icones = {
   suivant: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   solo: { ios: 'person.fill', android: 'person', web: 'person' },
   local: { ios: 'tv', android: 'tv', web: 'tv' },
-  mondeEnLigne: { ios: 'globe', android: 'public', web: 'public' },
+  prive: { ios: 'lock.fill', android: 'lock', web: 'lock' },
+  rejoindre: { ios: 'arrow.right.circle.fill', android: 'login', web: 'login' },
+  createur: { ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' },
 } satisfies Record<string, NomIcone>;
 
 /** Icône de n'importe quel thème : celle du thème principal, ou celle de son groupe (décennies, styles). */

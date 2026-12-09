@@ -28,7 +28,6 @@ export const fr = {
     autresModes: 'Autres modes de jeu',
     solo: 'Solo',
     local: 'Local',
-    enLigne: 'En ligne',
   },
 
   reglages: {
@@ -48,12 +47,73 @@ export const fr = {
     /** Sous les choix grisés, quand le thème n'a pas assez d'extraits. */
     manchesLimitees: (max: number) => `Ce thème a ${max} extraits : pas plus de manches que ça`,
     lancer: 'Lancer la partie',
+    /** Mode « salon privé » : mêmes réglages, puis création du salon. */
+    titreSalonPrive: 'Salon privé',
+    creerSalon: 'Créer le salon',
     /** Ex. « 10 manches · Films · 15 s ». */
     resume: (manches: number, theme: string, secondes: number) => `${manches} manches · ${theme} · ${secondes} s`,
   },
 
   enLigne: {
     titre: 'Salons en ligne',
+    theme: 'Thème',
+    changerTheme: 'Changer',
+    choisirTheme: 'Choisis un thème',
+    partieRapide: 'Partie rapide',
+    /** Ex. « Salon public · Films · 10 manches · 15 s ». */
+    partieRapideDetail: (theme: string, manches: number, secondes: number) =>
+      `Salon public · ${theme} · ${manches} manches · ${secondes} s`,
+    entreAmis: 'Entre amis',
+    creerSalon: 'Créer un salon privé',
+    rejoindreAvecCode: 'Rejoindre avec un code',
+    exempleCode: 'K7NX',
+    rejoindre: 'Rejoindre',
+    horsLigne: 'Pas de connexion : le jeu en ligne attend ton retour.',
+    /** Messages des refus de la base (selon le code d'erreur renvoyé). */
+    erreurs: {
+      salon_introuvable: 'Aucun salon ouvert avec ce code.',
+      salon_complet: 'Ce salon est complet.',
+      salon_demarre: 'La partie a déjà commencé dans ce salon.',
+      theme_injouable: 'Ce thème n’a pas encore assez de morceaux.',
+      reglages_invalides: 'Ces réglages ne sont pas possibles pour ce thème.',
+      autre: 'Connexion impossible. Réessaie dans un instant.',
+    },
+  },
+
+  salon: {
+    quitter: 'Quitter le salon',
+    code: 'Code du salon',
+    salonPublic: 'Salon public',
+    salonPrive: 'Salon privé',
+    /** Ex. « Films · 10 manches · 15 s d’écoute ». */
+    reglages: (theme: string, manches: number, secondes: number) =>
+      `${theme} · ${manches} manches · ${secondes} s d’écoute`,
+    partagerCode: 'Donne ce code à tes amis pour qu’ils te rejoignent.',
+    /** Ex. « Joueurs 3/10 ». */
+    joueurs: (nombre: number, max: number) => `Joueurs ${nombre}/${max}`,
+    toi: 'Toi',
+    createur: 'Créateur',
+    horsLigne: 'Hors ligne',
+    departDans: 'Départ dans',
+    uniteSecondes: 's',
+    depart: 'Départ…',
+    attenteJoueurs: 'En attente d’autres joueurs…',
+    /** Ex. « La partie démarre 20 s après la dernière arrivée. » */
+    attenteDetail: (secondes: number) => `La partie démarre ${secondes} s après la dernière arrivée.`,
+    soloEnAttendant: 'Jouer en solo en attendant',
+    lancer: 'Lancer maintenant',
+    /** Ex. « Il faut au moins 2 joueurs ». */
+    lancerMinimum: (minimum: number) => `Il faut au moins ${minimum} joueurs`,
+    lancerDetail: (nombre: number) => `${nombre} joueurs prêts`,
+    /** Ex. « Ninon lancera la partie ». */
+    attenteCreateur: (pseudo: string) => `${pseudo} lancera la partie`,
+    cestParti: 'C’est parti !',
+    cestPartiDetail: 'Les manches en ligne arriveront à la prochaine étape du projet.',
+    retour: 'Retour',
+    absent: 'Tu n’es plus dans ce salon.',
+    chargement: 'Entrée dans le salon…',
+    erreur: 'Impossible de lire le salon.',
+    reessayer: 'Réessayer',
   },
 
   stats: {

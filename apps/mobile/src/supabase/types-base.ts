@@ -86,6 +86,90 @@ export type Database = {
         }
         Relationships: []
       }
+      room_players: {
+        Row: {
+          avatar: string
+          pseudo: string
+          rejoint_le: string
+          room_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar: string
+          pseudo: string
+          rejoint_le?: string
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          avatar?: string
+          pseudo?: string
+          rejoint_le?: string
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_players_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rooms: {
+        Row: {
+          code: string
+          createur: string
+          cree_le: string
+          demarre_le: string | null
+          depart_prevu_le: string | null
+          duree_ecoute_s: number
+          id: string
+          nombre_manches: number
+          prive: boolean
+          statut: string
+          theme: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          createur: string
+          cree_le?: string
+          demarre_le?: string | null
+          depart_prevu_le?: string | null
+          duree_ecoute_s: number
+          id?: string
+          nombre_manches: number
+          prive: boolean
+          statut?: string
+          theme: string
+        }
+        Update: {
+          code?: string
+          createur?: string
+          cree_le?: string
+          demarre_le?: string | null
+          depart_prevu_le?: string | null
+          duree_ecoute_s?: number
+          id?: string
+          nombre_manches?: number
+          prive?: boolean
+          statut?: string
+          theme?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rooms_theme_fkey"
+            columns: ["theme"]
+            isOneToOne: false
+            referencedRelation: "catalogue_themes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       solo_games: {
         Row: {
           artistes_trouves: number
@@ -228,7 +312,21 @@ export type Database = {
         Args: { p_annee: number; p_theme: string; p_themes: string[] }
         Returns: boolean
       }
+      code_salon_libre: { Args: Record<PropertyKey, never>; Returns: string }
+      creer_salon_prive: {
+        Args: {
+          p_duree_ecoute_s: number
+          p_nombre_manches: number
+          p_theme: string
+        }
+        Returns: string
+      }
       enregistrer_partie_solo: { Args: { partie: Json }; Returns: undefined }
+      entrer_dans_salon: { Args: { p_room: string }; Returns: undefined }
+      est_membre_salon: { Args: { p_room: string }; Returns: boolean }
+      etat_salon: { Args: { p_room: string }; Returns: Json }
+      lancer_salon: { Args: { p_room: string }; Returns: boolean }
+      membre_du_canal: { Args: { p_canal: string }; Returns: boolean }
       mes_stats_solo: { Args: Record<PropertyKey, never>; Returns: Json }
       morceaux_du_theme: {
         Args: { p_theme: string }
@@ -251,6 +349,18 @@ export type Database = {
         }
       }
       pseudo_provisoire: { Args: Record<PropertyKey, never>; Returns: string }
+      quitter_autres_salons: {
+        Args: { p_sauf: string; p_user: string }
+        Returns: undefined
+      }
+      quitter_salon: { Args: { p_room: string }; Returns: undefined }
+      rejoindre_partie_rapide: { Args: { p_theme: string }; Returns: string }
+      rejoindre_salon: { Args: { p_code: string }; Returns: string }
+      retirer_du_salon: {
+        Args: { p_room: string; p_user: string }
+        Returns: undefined
+      }
+      theme_jouable: { Args: { p_theme: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

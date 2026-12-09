@@ -9,7 +9,7 @@ import {
   NOMBRE_MANCHES,
   textes,
 } from '@neon-blind/shared';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -26,11 +26,17 @@ import { useNavigationUnique } from '@/src/navigation/useNavigationUnique';
 import { lireDerniersReglages, retenirReglages } from '@/src/partie/derniersReglages';
 import { themeValide } from '@/src/partie/parametres';
 import { polices } from '@/src/polices';
+import { creerSalonPrive } from '@/src/supabase/salons';
 
-/** Réglages d'une partie Solo (bouton « Solo » de l'accueil) : durée d'écoute et nombre de manches. */
+/**
+ * Réglages d'une partie : durée d'écoute et nombre de manches.
+ *  - mode Solo (bouton « Solo » de l'accueil) : lance la partie ;
+ *  - mode « prive » (onglet En ligne) : crée un salon privé avec ces réglages.
+ */
 export default function EcranReglages() {
   const t = textes.reglages;
-  const { theme: parametreTheme } = useLocalSearchParams<{ theme?: string }>();
+  const { theme: parametreTheme, mode } = useLocalSearchParams<{ theme?: string; mode?: string }>();
+  const prive = mode === 'prive';
   const theme = themeValide(parametreTheme);
   const nomTheme = textes.themes[theme];
   const max = manchesMax(CATALOGUE_TEST, theme);
@@ -65,6 +71,25 @@ export default function EcranReglages() {
 
   // Un seul changement d'écran, même si on appuie plusieurs fois.
   const unique = useNavigationUnique();
+  /** Salon privé : création en cours (bouton grisé), ou message d'erreur. */
+  const [occupe, setOccupe] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  const creerSalon = async () => {
+    if (occupe) return;
+    setOccupe(true);
+    setErreur(null);
+    void retenirReglages({ dureeEcouteS, nombreManches });
+    const resultat = await creerSalonPrive(theme, dureeEcouteS, nombreManches);
+    setOccupe(false);
+    if (resultat.ok) {
+      // « replace » : en quittant le salon, on revient à l'onglet En ligne (pas à ces réglages).
+      unique(() => router.replace({ pathname: '/salon', params: { id: resultat.salonId } }))();
+    } else {
+      setErreur(resultat.message);
+    }
+  };
+
   const lancer = unique(() => {
     // Retenus pour la prochaine fois (sans attendre : la partie démarre tout de suite).
     void retenirReglages({ dureeEcouteS, nombreManches });
@@ -77,6 +102,7 @@ export default function EcranReglages() {
 
   return (
     <FondNeon>
+      <Stack.Screen options={{ title: prive ? t.titreSalonPrive : t.titre }} />
       <SafeAreaView style={styles.zoneSure} edges={['bottom']}>
         <ScrollView contentContainerStyle={styles.contenu}>
           {/* Thème choisi sur l'accueil. */}
@@ -139,11 +165,14 @@ export default function EcranReglages() {
 
           <View style={styles.espace} />
 
+          {erreur && <Text style={styles.erreur}>{erreur}</Text>}
+
           <BoutonPrincipal
-            titre={t.lancer}
+            titre={prive ? t.creerSalon : t.lancer}
             detail={t.resume(nombreManches, nomTheme, dureeEcouteS)}
-            icone={icones.jouer}
-            onPress={lancer}
+            icone={prive ? icones.prive : icones.jouer}
+            desactive={occupe}
+            onPress={prive ? () => void creerSalon() : lancer}
           />
         </ScrollView>
       </SafeAreaView>
@@ -231,5 +260,10 @@ const styles = StyleSheet.create({
   // Pousse le bouton « Lancer » vers le bas de l'écran.
   espace: {
     flex: 1,
+  },
+  erreur: {
+    color: couleurs.rouge,
+    fontSize: 14,
+    textAlign: 'center',
   },
 });
