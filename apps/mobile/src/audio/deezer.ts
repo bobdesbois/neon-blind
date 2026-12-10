@@ -58,3 +58,14 @@ export async function recupererExtrait(deezerId: number): Promise<InfosExtrait> 
   }
   return { url: morceau.preview, pochette: morceau.album?.cover_big ?? null };
 }
+
+/** Pochette de l'album d'un morceau (révélation en ligne). Null si Deezer n'en a pas ou ne répond pas. */
+export async function recupererPochette(deezerId: number): Promise<string | null> {
+  try {
+    const reponse = await fetch(`${API_DEEZER}/track/${deezerId}`, { signal: AbortSignal.timeout(DELAI_MAX_MS) });
+    const morceau = (await reponse.json()) as ReponseMorceau;
+    return morceau.album?.cover_big ?? null;
+  } catch {
+    return null;
+  }
+}

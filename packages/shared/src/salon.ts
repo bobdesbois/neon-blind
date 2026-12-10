@@ -73,6 +73,13 @@ export const PARTIE_EN_LIGNE = {
   preparationS: 5,
   /** Les choix et l'extrait d'une manche sont disponibles ce temps avant son départ (préchargement). */
   prechargementS: 10,
+  /**
+   * Temps de réponse : celui du téléphone (depuis le vrai démarrage du son) est retenu, mais jamais
+   * plus de 1 s plus rapide que celui mesuré par le serveur (anti-triche).
+   */
+  avanceMaxTelephoneMs: 1000,
+  /** Une réponse partie juste avant la fin de l'écoute est encore acceptée ce temps après (réseau). */
+  delaiReseauMs: 1500,
 } as const;
 
 /** Horaire d'une manche, en ms sur l'horloge du serveur. */

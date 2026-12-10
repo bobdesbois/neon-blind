@@ -3,6 +3,7 @@ import {
   DUREE_ECOUTE_S,
   espacements,
   NOMBRE_MANCHES,
+  pointsManche,
   scorePartie,
   textes,
 } from '@neon-blind/shared';
@@ -111,7 +112,7 @@ export default function EcranPartie() {
                   <PochetteRevelee
                     pochette={pochette}
                     titre={manche.morceau.titre}
-                    couleur={couleurRevelation(manche)}
+                    couleur={couleurRevelation(pointsManche(manche))}
                   />
                 ) : (
                   <ChronoCirculaire
@@ -153,8 +154,15 @@ export default function EcranPartie() {
 
                 {phase === 'revelation' && (
                   <PanneauRevelation
-                    manche={manche}
-                    derniereManche={partie.indexManche + 1 >= partie.manches.length}
+                    titre={manche.morceau.titre}
+                    artiste={manche.morceau.artiste}
+                    annee={manche.morceau.annee}
+                    points={pointsManche(manche)}
+                    suite={
+                      partie.indexManche + 1 >= partie.manches.length
+                        ? textes.partie.dernierResultat
+                        : textes.partie.mancheSuivante
+                    }
                   />
                 )}
               </View>

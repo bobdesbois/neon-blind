@@ -86,6 +86,60 @@ export type Database = {
         }
         Relationships: []
       }
+      room_answers: {
+        Row: {
+          artiste_choix: string | null
+          artiste_juste: boolean | null
+          numero: number
+          points_artiste: number
+          points_titre: number
+          repondu_le: string
+          room_id: string
+          temps_artiste_ms: number | null
+          temps_titre_ms: number
+          titre_choix: string
+          titre_juste: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          artiste_choix?: string | null
+          artiste_juste?: boolean | null
+          numero: number
+          points_artiste?: number
+          points_titre: number
+          repondu_le?: string
+          room_id: string
+          temps_artiste_ms?: number | null
+          temps_titre_ms: number
+          titre_choix: string
+          titre_juste: boolean
+          user_id: string
+        }
+        Update: {
+          artiste_choix?: string | null
+          artiste_juste?: boolean | null
+          numero?: number
+          points_artiste?: number
+          points_titre?: number
+          repondu_le?: string
+          room_id?: string
+          temps_artiste_ms?: number | null
+          temps_titre_ms?: number
+          titre_choix?: string
+          titre_juste?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_answers_room_id_numero_fkey"
+            columns: ["room_id", "numero"]
+            isOneToOne: false
+            referencedRelation: "room_rounds"
+            referencedColumns: ["room_id", "numero"]
+          },
+        ]
+      }
       room_players: {
         Row: {
           avatar: string
@@ -121,6 +175,7 @@ export type Database = {
       }
       room_rounds: {
         Row: {
+          choix_artistes: string[] | null
           choix_titres: string[]
           debut_le: string
           deezer_id: number
@@ -130,6 +185,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          choix_artistes?: string[] | null
           choix_titres: string[]
           debut_le: string
           deezer_id: number
@@ -138,6 +194,7 @@ export type Database = {
           room_id: string
         }
         Update: {
+          choix_artistes?: string[] | null
           choix_titres?: string[]
           debut_le?: string
           deezer_id?: number
@@ -398,6 +455,15 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      points_rapidite: {
+        Args: {
+          p_base: number
+          p_bonus: number
+          p_duree_ms: number
+          p_temps_ms: number
+        }
+        Returns: number
+      }
       pseudo_provisoire: { Args: Record<PropertyKey, never>; Returns: string }
       quitter_autres_salons: {
         Args: { p_sauf: string; p_user: string }
@@ -406,9 +472,41 @@ export type Database = {
       quitter_salon: { Args: { p_room: string }; Returns: undefined }
       rejoindre_partie_rapide: { Args: { p_theme: string }; Returns: string }
       rejoindre_salon: { Args: { p_code: string }; Returns: string }
+      repondre_artiste: {
+        Args: {
+          p_choix: string
+          p_numero: number
+          p_room: string
+          p_temps_ms: number
+        }
+        Returns: Json
+      }
+      repondre_titre: {
+        Args: {
+          p_choix: string
+          p_numero: number
+          p_room: string
+          p_temps_ms: number
+        }
+        Returns: Json
+      }
       retirer_du_salon: {
         Args: { p_room: string; p_user: string }
         Returns: undefined
+      }
+      revelation_manche: {
+        Args: { p_numero: number; p_room: string }
+        Returns: Json
+      }
+      temps_reponse_retenu: {
+        Args: {
+          p_manche: Omit<
+            Database["public"]["Tables"]["room_rounds"]["Row"],
+            Database["public"]["Tables"]["room_rounds"]["ComputedFields"]
+          >
+          p_temps_telephone_ms: number
+        }
+        Returns: number
       }
       terminer_salon: { Args: { p_room: string }; Returns: boolean }
       theme_jouable: { Args: { p_theme: string }; Returns: boolean }

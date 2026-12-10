@@ -1,34 +1,38 @@
-import { couleurs, espacements, formaterNombre, type Manche, pointsManche, textes } from '@neon-blind/shared';
+import { couleurs, espacements, formaterNombre, textes } from '@neon-blind/shared';
 import { StyleSheet, Text } from 'react-native';
 
 import { CarteNeon } from '@/src/composants/CarteNeon';
 import { polices } from '@/src/polices';
 
 type Props = {
-  manche: Manche;
-  derniereManche: boolean;
+  titre: string;
+  artiste: string;
+  annee: number | null;
+  /** Points gagnés à cette manche. */
+  points: number;
+  /** Petite ligne du bas (ex. « Manche suivante… »). */
+  suite: string;
 };
 
 /** Couleur de la révélation : vert si la manche a rapporté des points, violet sinon. */
-export function couleurRevelation(manche: Manche): string {
-  return pointsManche(manche) > 0 ? couleurs.vert : couleurs.violet;
+export function couleurRevelation(points: number): string {
+  return points > 0 ? couleurs.vert : couleurs.violet;
 }
 
-/** Révélation : titre, artiste, année et points de la manche (la pochette s'affiche au-dessus, à la place du chrono). */
-export function PanneauRevelation({ manche, derniereManche }: Props) {
-  const points = pointsManche(manche);
-
+/**
+ * Révélation : titre, artiste, année et points de la manche (la pochette s'affiche au-dessus, à la
+ * place du chrono). Sert au Solo et à la partie en ligne.
+ */
+export function PanneauRevelation({ titre, artiste, annee, points, suite }: Props) {
   return (
-    <CarteNeon allumee couleur={couleurRevelation(manche)} style={styles.carte}>
+    <CarteNeon allumee couleur={couleurRevelation(points)} style={styles.carte}>
       <Text style={styles.cetait}>{textes.partie.cetait}</Text>
-      <Text style={styles.titre}>{manche.morceau.titre}</Text>
-      <Text style={styles.artiste}>
-        {manche.morceau.artiste} · {manche.morceau.annee}
-      </Text>
+      <Text style={styles.titre}>{titre}</Text>
+      <Text style={styles.artiste}>{annee === null ? artiste : `${artiste} · ${annee}`}</Text>
       <Text style={[styles.points, points > 0 && styles.pointsGagnes]}>
         {points > 0 ? `+${formaterNombre(points)}` : '0'} {textes.partie.points}
       </Text>
-      <Text style={styles.suite}>{derniereManche ? textes.partie.dernierResultat : textes.partie.mancheSuivante}</Text>
+      <Text style={styles.suite}>{suite}</Text>
     </CarteNeon>
   );
 }

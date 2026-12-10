@@ -1,4 +1,4 @@
-import type { HoraireManche } from '@neon-blind/shared';
+import { AVATAR_DEFAUT, type AvatarId, estAvatar, type HoraireManche } from '@neon-blind/shared';
 
 import { ExtraitIndisponible, type InfosExtrait } from '@/src/audio/deezer';
 import { supabase } from '@/src/supabase/client';
@@ -70,4 +70,108 @@ export async function terminerSalon(salonId: string): Promise<boolean> {
   const { data, error } = await supabase.rpc('terminer_salon', { p_room: salonId });
   if (error) console.warn('Fin de partie refusée', error.message);
   return data === true;
+}
+
+/** Résultat d'une réponse, calculé par la base. */
+export type ResultatReponse = { juste: boolean; points: number; tempsMs: number };
+
+/** Échec d'une réponse : trop tard (définitif) ou problème de connexion (on peut réessayer). */
+export type EchecReponse = 'trop_tard' | 'reseau';
+
+type ReponseBase = { juste: boolean; points: number; temps_ms: number; choix_artistes?: string[] | null };
+
+function echec(error: { message: string }): EchecReponse {
+  console.warn('Réponse refusée', error.message);
+  return error.message === 'reseau' || !error.message.match(/^[a-z_]+$/) ? 'reseau' : 'trop_tard';
+}
+
+/** Réponse au titre ; la base renvoie juste/faux, les points et les 4 choix d'artiste. */
+export async function repondreTitreEnLigne(
+  salonId: string,
+  numero: number,
+  choix: string,
+  tempsMs: number,
+): Promise<{ resultat: ResultatReponse; choixArtistes: string[] } | EchecReponse> {
+  const { data, error } = await supabase.rpc('repondre_titre', {
+    p_room: salonId,
+    p_numero: numero,
+    p_choix: choix,
+    p_temps_ms: Math.round(tempsMs),
+  });
+  if (error || !data) return echec(error ?? { message: 'reseau' });
+  const base = data as unknown as ReponseBase;
+  return {
+    resultat: { juste: base.juste, points: base.points, tempsMs: base.temps_ms },
+    choixArtistes: base.choix_artistes ?? [],
+  };
+}
+
+/** Réponse à l'artiste (après le titre). */
+export async function repondreArtisteEnLigne(
+  salonId: string,
+  numero: number,
+  choix: string,
+  tempsMs: number,
+): Promise<ResultatReponse | EchecReponse> {
+  const { data, error } = await supabase.rpc('repondre_artiste', {
+    p_room: salonId,
+    p_numero: numero,
+    p_choix: choix,
+    p_temps_ms: Math.round(tempsMs),
+  });
+  if (error || !data) return echec(error ?? { message: 'reseau' });
+  const base = data as unknown as ReponseBase;
+  return { juste: base.juste, points: base.points, tempsMs: base.temps_ms };
+}
+
+export type LigneClassement = {
+  userId: string;
+  pseudo: string;
+  avatar: AvatarId;
+  /** Score cumulé jusqu'à cette manche. */
+  score: number;
+  /** Points gagnés à cette manche. */
+  pointsManche: number;
+};
+
+export type Revelation = {
+  numero: number;
+  deezerId: number;
+  titre: string;
+  artiste: string;
+  annee: number | null;
+  classement: LigneClassement[];
+};
+
+type RevelationBase = {
+  numero: number;
+  deezer_id: number;
+  titre: string;
+  artiste: string;
+  annee: number | null;
+  classement: { user_id: string; pseudo: string; avatar: string; score: number; points_manche: number }[];
+};
+
+/** Révélation d'une manche (disponible une fois l'écoute finie), ou null (trop tôt, réseau…). */
+export async function lireRevelation(salonId: string, numero: number): Promise<Revelation | null> {
+  const { data, error } = await supabase.rpc('revelation_manche', { p_room: salonId, p_numero: numero });
+  if (error || !data) {
+    if (error) console.warn('Révélation illisible', error.message);
+    return null;
+  }
+  const base = data as unknown as RevelationBase;
+  return {
+    numero: base.numero,
+    deezerId: base.deezer_id,
+    titre: base.titre,
+    artiste: base.artiste,
+    annee: base.annee,
+    classement: base.classement.map((c) => ({
+      userId: c.user_id,
+      pseudo: c.pseudo,
+      avatar: estAvatar(c.avatar) ? c.avatar : AVATAR_DEFAUT,
+      score: c.score,
+      pointsManche: c.points_manche,
+    })),
+  };
 }

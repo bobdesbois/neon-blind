@@ -86,16 +86,16 @@ export const fr = {
     uniteSecondes: 's',
     chargementChoix: 'Chargement des choix…',
     extraitIndisponible: 'Extrait indisponible pour cette manche',
-    /** Ex. « Ta réponse : Footloose ». */
-    taReponse: (choix: string) => `Ta réponse : ${choix}`,
-    verificationBientot: 'La base vérifiera les réponses à la prochaine étape du projet.',
-    finEcoute: 'Fin de l’écoute',
-    revelationBientot: 'La bonne réponse s’affichera ici à la prochaine étape du projet.',
+    envoi: 'Réponse envoyée…',
+    tropTard: 'Trop tard pour cette manche',
+    revelationChargement: 'Révélation…',
     /** Ex. « Manche suivante dans 6 s ». */
     mancheSuivanteDans: (secondes: number) => `Manche suivante dans ${secondes} s`,
     derniereManche: 'C’était la dernière manche',
+    classement: 'Classement',
+    toi: 'Toi',
     terminee: 'Partie terminée',
-    termineeDetail: 'Le classement et le podium arriveront à une prochaine étape du projet.',
+    termineeDetail: 'Le podium arrivera à la prochaine étape du projet.',
     retour: 'Retour',
     quitter: {
       titre: 'Quitter la partie ?',

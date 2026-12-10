@@ -7,10 +7,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BoutonSecondaire } from '@/src/composants/BoutonsNeon';
 import { FondNeon } from '@/src/composants/FondNeon';
+import { BandeauReponse } from '@/src/composants/partie/BandeauReponse';
 import { ChronoCirculaire } from '@/src/composants/partie/ChronoCirculaire';
+import { ClassementProvisoire } from '@/src/composants/partie/ClassementProvisoire';
 import { EnTetePartie } from '@/src/composants/partie/EnTetePartie';
 import { GrilleChoix } from '@/src/composants/partie/GrilleChoix';
 import { OndeSonore } from '@/src/composants/partie/OndeSonore';
+import { couleurRevelation, PanneauRevelation } from '@/src/composants/partie/PanneauRevelation';
+import { PochetteRevelee } from '@/src/composants/partie/PochetteRevelee';
 import { TitreNeon } from '@/src/composants/TitreNeon';
 import { lueur, transparence } from '@/src/neon';
 import { usePartieEnLigne } from '@/src/partie/usePartieEnLigne';
@@ -31,13 +35,14 @@ function nomTheme(theme: string): string {
 
 /**
  * Écran de jeu d'une partie en ligne : tous les téléphones suivent l'horaire fixé par la base.
- * Étape 3.3 : écoute synchronisée et choix du titre (vérification et révélation à l'étape 3.4).
+ * Écoute synchronisée, réponses vérifiées par la base (titre puis artiste, comme en Solo),
+ * révélation avec la pochette et le classement provisoire.
  */
 export function PartieEnLigne({ salon, onQuitter }: Props) {
   const t = textes.partieEnLigne;
   useKeepAwake(); // l'écran ne s'éteint pas pendant la partie
   const partie = usePartieEnLigne(salon.id);
-  const { phase, manche, prochaine, maintenantMs, decalageMs, reponse } = partie;
+  const { phase, manche, prochaine, maintenantMs, decalageMs, mesReponses, revelation } = partie;
   const terminee = phase.phase === 'terminee';
 
   const demanderQuitter = useCallback(() => {
@@ -63,6 +68,8 @@ export function PartieEnLigne({ salon, onQuitter }: Props) {
   );
 
   const numeroAffiche = manche?.numero ?? prochaine?.numero ?? salon.nombreManches;
+  /** Mes points à la manche révélée (d'après la base). */
+  const pointsDeLaManche = revelation?.classement.find((c) => c.userId === partie.userId)?.pointsManche ?? 0;
 
   return (
     <FondNeon>
@@ -72,7 +79,7 @@ export function PartieEnLigne({ salon, onQuitter }: Props) {
             numeroManche={numeroAffiche}
             nombreManches={salon.nombreManches}
             nomTheme={nomTheme(salon.theme)}
-            score={0}
+            score={partie.score}
             onQuitter={demanderQuitter}
           />
 
@@ -94,18 +101,32 @@ export function PartieEnLigne({ salon, onQuitter }: Props) {
               <TitreNeon variante="ecran" style={styles.texteCentre}>
                 {t.terminee}
               </TitreNeon>
+              {partie.classement.length > 0 && (
+                <View style={styles.large}>
+                  <ClassementProvisoire classement={partie.classement} userId={partie.userId} avecPointsManche={false} />
+                </View>
+              )}
               <Text style={styles.message}>{t.termineeDetail}</Text>
               <BoutonSecondaire titre={t.retour} onPress={onQuitter} style={styles.large} />
             </View>
           ) : manche ? (
             <>
               <View style={styles.scene}>
-                <ChronoCirculaire
-                  // L'heure de départ du serveur, ramenée sur l'horloge du téléphone : même chrono partout.
-                  debutMs={manche.debutMs - decalageMs}
-                  dureeMs={salon.dureeEcouteS * 1000}
-                  actif={phase.phase === 'ecoute'}
-                />
+                {/* Pendant l'écoute, le chrono ; à la révélation, la pochette prend sa place. */}
+                {phase.phase === 'revelation' && revelation ? (
+                  <PochetteRevelee
+                    pochette={partie.pochette}
+                    titre={revelation.titre}
+                    couleur={couleurRevelation(pointsDeLaManche)}
+                  />
+                ) : (
+                  <ChronoCirculaire
+                    // L'heure de départ du serveur, ramenée sur l'horloge du téléphone : même chrono partout.
+                    debutMs={manche.debutMs - decalageMs}
+                    dureeMs={salon.dureeEcouteS * 1000}
+                    actif={phase.phase === 'ecoute'}
+                  />
+                )}
                 <OndeSonore actif={partie.musiqueEnCours} />
                 <Text style={[styles.statut, partie.extraitEnErreur && styles.statutErreur]}>
                   {phase.phase === 'ecoute' &&
@@ -114,38 +135,56 @@ export function PartieEnLigne({ salon, onQuitter }: Props) {
               </View>
 
               <View style={styles.bas}>
+                {/* Écoute : d'abord le titre, puis (bon ou mauvais titre) l'artiste — c'est la base qui dit juste ou faux. */}
                 {phase.phase === 'ecoute' &&
-                  (manche.choixTitres ? (
+                  (mesReponses.titre ? (
                     <>
+                      <BandeauReponse reponse={mesReponses.titre} />
                       <GrilleChoix
-                        question={textes.partie.questionTitre}
-                        choix={manche.choixTitres}
-                        reponse={null}
-                        actif={reponse === null}
-                        onChoisir={partie.choisirTitre}
+                        question={textes.partie.questionArtiste}
+                        choix={mesReponses.choixArtistes ?? []}
+                        reponse={mesReponses.artiste}
+                        actif={!mesReponses.envoi && !mesReponses.close}
+                        onChoisir={partie.choisirArtiste}
                       />
-                      {reponse !== null && (
-                        <View style={styles.encart}>
-                          <Text style={styles.reponse}>{t.taReponse(reponse)}</Text>
-                          <Text style={styles.detail}>{t.verificationBientot}</Text>
-                        </View>
-                      )}
                     </>
+                  ) : manche.choixTitres ? (
+                    <GrilleChoix
+                      question={textes.partie.questionTitre}
+                      choix={manche.choixTitres}
+                      reponse={null}
+                      actif={!mesReponses.envoi && !mesReponses.close}
+                      onChoisir={partie.choisirTitre}
+                    />
                   ) : (
                     <Text style={styles.message}>{t.chargementChoix}</Text>
                   ))}
-
-                {phase.phase === 'revelation' && (
-                  <View style={styles.encart}>
-                    <TitreNeon variante="section">{t.finEcoute}</TitreNeon>
-                    <Text style={styles.detail}>{t.revelationBientot}</Text>
-                    <Text style={styles.reponse}>
-                      {prochaine
-                        ? t.mancheSuivanteDans(secondesAvantDepart(prochaine.debutMs, maintenantMs))
-                        : t.derniereManche}
-                    </Text>
-                  </View>
+                {phase.phase === 'ecoute' && (mesReponses.envoi || mesReponses.close) && (
+                  <Text style={styles.detail}>{mesReponses.envoi ? t.envoi : t.tropTard}</Text>
                 )}
+
+                {phase.phase === 'revelation' &&
+                  (revelation ? (
+                    <>
+                      <PanneauRevelation
+                        titre={revelation.titre}
+                        artiste={revelation.artiste}
+                        annee={revelation.annee}
+                        points={pointsDeLaManche}
+                        suite={
+                          prochaine
+                            ? t.mancheSuivanteDans(secondesAvantDepart(prochaine.debutMs, maintenantMs))
+                            : t.derniereManche
+                        }
+                      />
+                      <ClassementProvisoire classement={revelation.classement} userId={partie.userId} />
+                    </>
+                  ) : (
+                    <View style={styles.encart}>
+                      <ActivityIndicator color={couleurs.violet} />
+                      <Text style={styles.detail}>{t.revelationChargement}</Text>
+                    </View>
+                  ))}
               </View>
             </>
           ) : null}
@@ -223,12 +262,6 @@ const styles = StyleSheet.create({
   encart: {
     alignItems: 'center',
     gap: espacements.s,
-  },
-  reponse: {
-    color: couleurs.texte,
-    fontFamily: polices.gras,
-    fontSize: 15,
-    textAlign: 'center',
   },
   detail: {
     color: couleurs.texteDiscret,
