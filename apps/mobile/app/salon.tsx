@@ -9,7 +9,7 @@ import {
 } from '@neon-blind/shared';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -24,7 +24,7 @@ import { useNavigationUnique } from '@/src/navigation/useNavigationUnique';
 import { lueur, transparence } from '@/src/neon';
 import { polices } from '@/src/polices';
 import { useSalon } from '@/src/salon/useSalon';
-import { quitterSalon, type Salon } from '@/src/supabase/salons';
+import { quitterSalon, rejouerSalon, type Salon } from '@/src/supabase/salons';
 
 /** Nom affiché d'un thème venu de la base (le code brut s'il est inconnu de cette version de l'app). */
 function nomTheme(theme: string): string {
@@ -57,9 +57,33 @@ export default function EcranSalon() {
 
   const fermer = () => router.back();
 
+  // « Rejouer » en fin de partie : la base rejoint (ou crée) la revanche, et on y va.
+  const [revanche, setRevanche] = useState<{ enCours: boolean; erreur: string | null }>({ enCours: false, erreur: null });
+  const revancheDemandee = useRef(false);
+  const rejouer = async () => {
+    if (!salonId || revancheDemandee.current) return;
+    revancheDemandee.current = true;
+    setRevanche({ enCours: true, erreur: null });
+    const resultat = await rejouerSalon(salonId);
+    if (resultat.ok) {
+      router.replace({ pathname: '/salon', params: { id: resultat.salonId } });
+    } else {
+      revancheDemandee.current = false;
+      setRevanche({ enCours: false, erreur: resultat.message });
+    }
+  };
+
   // La partie a démarré : l'écran de jeu remplace la salle d'attente.
   if (etat.statut === 'pret' && (etat.salon.statut === 'en_cours' || etat.salon.statut === 'terminee')) {
-    return <PartieEnLigne salon={etat.salon} onQuitter={fermer} />;
+    return (
+      <PartieEnLigne
+        salon={etat.salon}
+        onQuitter={fermer}
+        onRejouer={() => void rejouer()}
+        rejouerEnCours={revanche.enCours}
+        erreurRejouer={revanche.erreur}
+      />
+    );
   }
 
   let contenu: ReactNode;

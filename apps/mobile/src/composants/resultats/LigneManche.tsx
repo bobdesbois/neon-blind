@@ -4,8 +4,6 @@ import {
   espacements,
   formaterNombre,
   formaterSecondes,
-  type Manche,
-  pointsManche,
   type Reponse,
   textes,
 } from '@neon-blind/shared';
@@ -21,14 +19,20 @@ const TAILLE_POCHETTE = 48;
 
 type Props = {
   numero: number;
-  manche: Manche;
+  titre: string;
+  artiste: string;
+  reponseTitre: Reponse | null;
+  reponseArtiste: Reponse | null;
   /** Pochette de l'album (null ou absente : petite note de musique à la place). */
   pochette: string | null;
 };
 
-/** Une manche dans le relevé : pochette, titre et artiste, ce qui a été trouvé, et les points. */
-export function LigneManche({ numero, manche, pochette }: Props) {
-  const points = pointsManche(manche);
+/**
+ * Une manche dans le relevé (Solo et en ligne) : pochette, titre et artiste, ce qui a été trouvé,
+ * et les points.
+ */
+export function LigneManche({ numero, titre, artiste, reponseTitre, reponseArtiste, pochette }: Props) {
+  const points = (reponseTitre?.points ?? 0) + (reponseArtiste?.points ?? 0);
 
   return (
     <View style={styles.ligne}>
@@ -44,14 +48,14 @@ export function LigneManche({ numero, manche, pochette }: Props) {
 
       <View style={styles.textes}>
         <Text style={styles.titre} numberOfLines={1}>
-          {manche.morceau.titre}
+          {titre}
         </Text>
         <Text style={styles.artiste} numberOfLines={1}>
-          {manche.morceau.artiste}
+          {artiste}
         </Text>
         <View style={styles.puces}>
-          <Puce libelle={textes.resultats.puceTitre} reponse={manche.reponseTitre} avecTemps />
-          <Puce libelle={textes.resultats.puceArtiste} reponse={manche.reponseArtiste} />
+          <Puce libelle={textes.resultats.puceTitre} reponse={reponseTitre} avecTemps />
+          <Puce libelle={textes.resultats.puceArtiste} reponse={reponseArtiste} />
         </View>
       </View>
 

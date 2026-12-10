@@ -9,8 +9,11 @@ export const DUREE_EXTRAIT_S = 30;
 /** Durée d'écoute d'une manche, en secondes : réglable de 5 à 30 par pas de 5, 15 par défaut. */
 export const DUREE_ECOUTE_S = { min: 5, max: 30, pas: 5, defaut: 15 } as const;
 
-/** Durée de la révélation (titre, artiste, points) entre deux manches, en secondes [À valider]. */
-export const DUREE_REVELATION_S = 8;
+/**
+ * Durée de la révélation (titre, artiste, points) entre deux manches, en secondes : 5 s (décidé le
+ * 10/12/2026, Solo et en ligne). Recopiée dans le SQL des parties en ligne (horaire des manches).
+ */
+export const DUREE_REVELATION_S = 5;
 
 /** Nombre de manches d'une partie : 10 par défaut. Choix proposés [À valider]. */
 export const NOMBRE_MANCHES = { choix: [5, 10, 15, 20], defaut: 10 } as const;

@@ -1,4 +1,4 @@
-import { AVATAR_DEFAUT, type AvatarId, estAvatar, type HoraireManche } from '@neon-blind/shared';
+import { AVATAR_DEFAUT, type AvatarId, estAvatar, type HoraireManche, type Reponse } from '@neon-blind/shared';
 
 import { ExtraitIndisponible, type InfosExtrait } from '@/src/audio/deezer';
 import { supabase } from '@/src/supabase/client';
@@ -125,6 +125,8 @@ export async function repondreArtisteEnLigne(
 }
 
 export type LigneClassement = {
+  /** Rang (partagé en cas d'égalité parfaite). */
+  rang: number;
   userId: string;
   pseudo: string;
   avatar: AvatarId;
@@ -132,7 +134,37 @@ export type LigneClassement = {
   score: number;
   /** Points gagnés à cette manche. */
   pointsManche: number;
+  titresTrouves: number;
+  artistesTrouves: number;
+  /** Cumul des temps des réponses justes : départage les égalités de points. */
+  tempsJustesMs: number;
 };
+
+type LigneClassementBase = {
+  rang: number;
+  user_id: string;
+  pseudo: string;
+  avatar: string;
+  score: number;
+  points_manche: number;
+  titres_trouves: number;
+  artistes_trouves: number;
+  temps_justes_ms: number;
+};
+
+function versClassement(lignes: LigneClassementBase[]): LigneClassement[] {
+  return lignes.map((c) => ({
+    rang: c.rang,
+    userId: c.user_id,
+    pseudo: c.pseudo,
+    avatar: estAvatar(c.avatar) ? c.avatar : AVATAR_DEFAUT,
+    score: c.score,
+    pointsManche: c.points_manche,
+    titresTrouves: c.titres_trouves,
+    artistesTrouves: c.artistes_trouves,
+    tempsJustesMs: c.temps_justes_ms,
+  }));
+}
 
 export type Revelation = {
   numero: number;
@@ -149,7 +181,7 @@ type RevelationBase = {
   titre: string;
   artiste: string;
   annee: number | null;
-  classement: { user_id: string; pseudo: string; avatar: string; score: number; points_manche: number }[];
+  classement: LigneClassementBase[];
 };
 
 /** Révélation d'une manche (disponible une fois l'écoute finie), ou null (trop tôt, réseau…). */
@@ -166,12 +198,74 @@ export async function lireRevelation(salonId: string, numero: number): Promise<R
     titre: base.titre,
     artiste: base.artiste,
     annee: base.annee,
-    classement: base.classement.map((c) => ({
-      userId: c.user_id,
-      pseudo: c.pseudo,
-      avatar: estAvatar(c.avatar) ? c.avatar : AVATAR_DEFAUT,
-      score: c.score,
-      pointsManche: c.points_manche,
+    classement: versClassement(base.classement),
+  };
+}
+
+/** Une manche dans le relevé de fin de partie : le morceau et mes réponses. */
+export type MancheResultat = {
+  numero: number;
+  deezerId: number;
+  titre: string;
+  artiste: string;
+  annee: number | null;
+  reponseTitre: Reponse | null;
+  reponseArtiste: Reponse | null;
+};
+
+export type ResultatsEnLigne = {
+  /** Classement final (égalités départagées par la base). */
+  classement: LigneClassement[];
+  /** Mon relevé, manche par manche. */
+  manches: MancheResultat[];
+};
+
+type ResultatsBase = {
+  classement: LigneClassementBase[];
+  manches: {
+    numero: number;
+    deezer_id: number;
+    titre: string;
+    artiste: string;
+    annee: number | null;
+    titre_choix: string | null;
+    titre_juste: boolean | null;
+    temps_titre_ms: number | null;
+    points_titre: number | null;
+    artiste_choix: string | null;
+    artiste_juste: boolean | null;
+    temps_artiste_ms: number | null;
+    points_artiste: number | null;
+  }[];
+};
+
+function versReponse(
+  choix: string | null,
+  juste: boolean | null,
+  tempsMs: number | null,
+  points: number | null,
+): Reponse | null {
+  return choix === null ? null : { choix, juste: juste === true, tempsMs: tempsMs ?? 0, points: points ?? 0 };
+}
+
+/** Résultats de la partie (disponibles une fois la dernière écoute finie), ou null (trop tôt, réseau…). */
+export async function lireResultats(salonId: string): Promise<ResultatsEnLigne | null> {
+  const { data, error } = await supabase.rpc('resultats_salon', { p_room: salonId });
+  if (error || !data) {
+    if (error) console.warn('Résultats illisibles', error.message);
+    return null;
+  }
+  const base = data as unknown as ResultatsBase;
+  return {
+    classement: versClassement(base.classement),
+    manches: base.manches.map((m) => ({
+      numero: m.numero,
+      deezerId: m.deezer_id,
+      titre: m.titre,
+      artiste: m.artiste,
+      annee: m.annee,
+      reponseTitre: versReponse(m.titre_choix, m.titre_juste, m.temps_titre_ms, m.points_titre),
+      reponseArtiste: versReponse(m.artiste_choix, m.artiste_juste, m.temps_artiste_ms, m.points_artiste),
     })),
   };
 }

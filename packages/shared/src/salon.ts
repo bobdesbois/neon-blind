@@ -107,3 +107,29 @@ export function phaseEnLigne(
   if (derniere && maintenantMs >= courante.finEcouteMs + dureeRevelationS * 1000) return { phase: 'terminee' };
   return { phase: 'revelation', numero: courante.numero };
 }
+
+/** Ce qu'il faut savoir d'un joueur pour le classer. */
+export type JoueurAClasser = {
+  userId: string;
+  pseudo: string;
+  score: number;
+  /** Cumul des temps des réponses justes (titres et artistes), en ms. */
+  tempsJustesMs: number;
+};
+
+/**
+ * Classement d'une partie à plusieurs (cahier des charges §3) : le plus gros score d'abord ; à
+ * égalité de points, le plus petit cumul des temps de réponse justes passe devant. Égalité parfaite :
+ * même rang (puis ordre alphabétique pour l'affichage).
+ * Recopié dans le SQL (`classement_salon`) : toute modification se fait aux deux endroits.
+ */
+export function classerJoueurs<J extends JoueurAClasser>(joueurs: readonly J[]): (J & { rang: number })[] {
+  const avant = (a: J, b: J) => b.score - a.score || a.tempsJustesMs - b.tempsJustesMs;
+  const tries = [...joueurs].sort(
+    (a, b) => avant(a, b) || a.pseudo.localeCompare(b.pseudo) || a.userId.localeCompare(b.userId),
+  );
+  return tries.map((joueur, index) => {
+    const premierEgal = tries.findIndex((autre) => avant(autre, joueur) === 0);
+    return { ...joueur, rang: (premierEgal === -1 ? index : premierEgal) + 1 };
+  });
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { codeComplet, departPossible, nettoyerCode, phaseEnLigne, SALON, secondesAvantDepart } from './salon';
+import { classerJoueurs, codeComplet, departPossible, nettoyerCode, phaseEnLigne, SALON, secondesAvantDepart } from './salon';
 
 describe('nettoyerCode', () => {
   it('met en majuscules et retire espaces et caractères impossibles', () => {
@@ -71,5 +71,27 @@ describe('phaseEnLigne', () => {
 
   it('sans horaire : préparation', () => {
     expect(phaseEnLigne([], 99_000, 8)).toEqual({ phase: 'preparation' });
+  });
+});
+
+describe('classerJoueurs', () => {
+  const joueur = (userId: string, score: number, tempsJustesMs: number) => ({ userId, pseudo: userId, score, tempsJustesMs });
+
+  it('classe par score, puis par temps de réponse justes cumulé', () => {
+    const classement = classerJoueurs([joueur('a', 900, 3000), joueur('b', 1500, 9000), joueur('c', 900, 2000)]);
+    expect(classement.map((j) => [j.userId, j.rang])).toEqual([
+      ['b', 1],
+      ['c', 2],
+      ['a', 3],
+    ]);
+  });
+
+  it('égalité parfaite : même rang', () => {
+    const classement = classerJoueurs([joueur('b', 500, 1000), joueur('a', 500, 1000), joueur('c', 0, 0)]);
+    expect(classement.map((j) => [j.userId, j.rang])).toEqual([
+      ['a', 1],
+      ['b', 1],
+      ['c', 3],
+    ]);
   });
 });

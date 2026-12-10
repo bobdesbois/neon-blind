@@ -13,20 +13,22 @@ type Props = {
   userId: string | null;
   /** Affiche les points gagnés à la dernière manche (« +850 »). */
   avecPointsManche?: boolean;
+  /** Titre au-dessus du classement (par défaut « Classement »). */
+  titre?: string;
 };
 
 /** Classement des joueurs d'une partie en ligne : rang, avatar, pseudo, (points de la manche) et score. */
-export function ClassementProvisoire({ classement, userId, avecPointsManche = true }: Props) {
+export function ClassementProvisoire({ classement, userId, avecPointsManche = true, titre }: Props) {
   const t = textes.partieEnLigne;
   return (
     <View style={styles.bloc}>
-      <TitreNeon variante="section">{t.classement}</TitreNeon>
+      <TitreNeon variante="section">{titre ?? t.classement}</TitreNeon>
       <CarteNeon style={styles.carte}>
         {classement.map((ligne, index) => {
           const moi = ligne.userId === userId;
           return (
             <View key={ligne.userId} style={[styles.ligne, index > 0 && styles.separateur]}>
-              <Text style={[styles.rang, index === 0 && styles.premier]}>{index + 1}</Text>
+              <Text style={[styles.rang, ligne.rang === 1 && styles.premier]}>{ligne.rang}</Text>
               <AvatarNeon avatar={ligne.avatar} taille={30} allume={moi} />
               <Text style={[styles.pseudo, moi && styles.moi]} numberOfLines={1}>
                 {moi ? `${ligne.pseudo} · ${t.toi}` : ligne.pseudo}

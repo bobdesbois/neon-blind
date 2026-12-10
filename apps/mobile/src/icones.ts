@@ -30,6 +30,7 @@ export const icones = {
   prive: { ios: 'lock.fill', android: 'lock', web: 'lock' },
   rejoindre: { ios: 'arrow.right.circle.fill', android: 'login', web: 'login' },
   createur: { ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' },
+  rejouer: { ios: 'arrow.counterclockwise', android: 'replay', web: 'replay' },
 } satisfies Record<string, NomIcone>;
 
 /** Icône de n'importe quel thème : celle du thème principal, ou celle de son groupe (décennies, styles). */

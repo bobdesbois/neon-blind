@@ -5,7 +5,6 @@ import { useCallback } from 'react';
 import { ActivityIndicator, Alert, BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BoutonSecondaire } from '@/src/composants/BoutonsNeon';
 import { FondNeon } from '@/src/composants/FondNeon';
 import { BandeauReponse } from '@/src/composants/partie/BandeauReponse';
 import { ChronoCirculaire } from '@/src/composants/partie/ChronoCirculaire';
@@ -15,7 +14,7 @@ import { GrilleChoix } from '@/src/composants/partie/GrilleChoix';
 import { OndeSonore } from '@/src/composants/partie/OndeSonore';
 import { couleurRevelation, PanneauRevelation } from '@/src/composants/partie/PanneauRevelation';
 import { PochetteRevelee } from '@/src/composants/partie/PochetteRevelee';
-import { TitreNeon } from '@/src/composants/TitreNeon';
+import { ResultatsEnLigne } from '@/src/composants/resultats/ResultatsEnLigne';
 import { lueur, transparence } from '@/src/neon';
 import { usePartieEnLigne } from '@/src/partie/usePartieEnLigne';
 import { polices } from '@/src/polices';
@@ -25,6 +24,10 @@ type Props = {
   salon: Salon;
   /** Quitter l'écran (après confirmation si la partie est en cours). */
   onQuitter: () => void;
+  /** Fin de partie : « Rejouer » (revanche aux mêmes réglages). */
+  onRejouer: () => void;
+  rejouerEnCours: boolean;
+  erreurRejouer: string | null;
 };
 
 /** Nom affiché d'un thème venu de la base (le code brut s'il est inconnu de cette version de l'app). */
@@ -36,9 +39,9 @@ function nomTheme(theme: string): string {
 /**
  * Écran de jeu d'une partie en ligne : tous les téléphones suivent l'horaire fixé par la base.
  * Écoute synchronisée, réponses vérifiées par la base (titre puis artiste, comme en Solo),
- * révélation avec la pochette et le classement provisoire.
+ * révélation avec la pochette et le classement provisoire, puis les résultats (podium, revanche).
  */
-export function PartieEnLigne({ salon, onQuitter }: Props) {
+export function PartieEnLigne({ salon, onQuitter, onRejouer, rejouerEnCours, erreurRejouer }: Props) {
   const t = textes.partieEnLigne;
   useKeepAwake(); // l'écran ne s'éteint pas pendant la partie
   const partie = usePartieEnLigne(salon.id);
@@ -75,13 +78,16 @@ export function PartieEnLigne({ salon, onQuitter }: Props) {
     <FondNeon>
       <SafeAreaView style={styles.zoneSure}>
         <ScrollView contentContainerStyle={styles.contenu}>
-          <EnTetePartie
-            numeroManche={numeroAffiche}
-            nombreManches={salon.nombreManches}
-            nomTheme={nomTheme(salon.theme)}
-            score={partie.score}
-            onQuitter={demanderQuitter}
-          />
+          {/* Les résultats ont leur propre en-tête. */}
+          {!(terminee && partie.resultats) && (
+            <EnTetePartie
+              numeroManche={numeroAffiche}
+              nombreManches={salon.nombreManches}
+              nomTheme={nomTheme(salon.theme)}
+              score={partie.score}
+              onQuitter={demanderQuitter}
+            />
+          )}
 
           {!partie.pret ? (
             <View style={styles.centre}>
@@ -97,18 +103,23 @@ export function PartieEnLigne({ salon, onQuitter }: Props) {
               </View>
             </View>
           ) : phase.phase === 'terminee' ? (
-            <View style={styles.centre}>
-              <TitreNeon variante="ecran" style={styles.texteCentre}>
-                {t.terminee}
-              </TitreNeon>
-              {partie.classement.length > 0 && (
-                <View style={styles.large}>
-                  <ClassementProvisoire classement={partie.classement} userId={partie.userId} avecPointsManche={false} />
-                </View>
-              )}
-              <Text style={styles.message}>{t.termineeDetail}</Text>
-              <BoutonSecondaire titre={t.retour} onPress={onQuitter} style={styles.large} />
-            </View>
+            partie.resultats ? (
+              <ResultatsEnLigne
+                salon={salon}
+                resultats={partie.resultats}
+                pochettes={partie.pochettes}
+                userId={partie.userId}
+                onRejouer={onRejouer}
+                rejouerEnCours={rejouerEnCours}
+                erreurRejouer={erreurRejouer}
+                onRetour={onQuitter}
+              />
+            ) : (
+              <View style={styles.centre}>
+                <ActivityIndicator color={couleurs.rose} />
+                <Text style={styles.message}>{textes.resultatsEnLigne.chargement}</Text>
+              </View>
+            )
           ) : manche ? (
             <>
               <View style={styles.scene}>
@@ -208,12 +219,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: espacements.l,
-  },
-  texteCentre: {
-    textAlign: 'center',
-  },
-  large: {
-    alignSelf: 'stretch',
   },
   libelle: {
     color: couleurs.texteDiscret,

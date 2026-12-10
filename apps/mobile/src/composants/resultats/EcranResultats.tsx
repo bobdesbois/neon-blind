@@ -81,7 +81,14 @@ export function EcranResultats({ partie, pochettes, enregistrement, onRejouer, o
               entering={FadeInDown.delay(300 + index * 70).duration(300)}
               style={index > 0 && styles.separateur}
             >
-              <LigneManche numero={index + 1} manche={manche} pochette={pochettes.get(manche.morceau.deezerId) ?? null} />
+              <LigneManche
+                numero={index + 1}
+                titre={manche.morceau.titre}
+                artiste={manche.morceau.artiste}
+                reponseTitre={manche.reponseTitre}
+                reponseArtiste={manche.reponseArtiste}
+                pochette={pochettes.get(manche.morceau.deezerId) ?? null}
+              />
             </Animated.View>
           ))}
         </CarteNeon>

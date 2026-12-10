@@ -24,6 +24,10 @@ export type Salon = {
   /** Départ automatique (salon public), en ms sur l'horloge du serveur. */
   departPrevuMs: number | null;
   joueurs: JoueurSalon[];
+  /** Partie finie : salon de la revanche proposée (null s'il n'y en a pas). */
+  revanche: string | null;
+  /** Qui a proposé la revanche. */
+  revanchePar: string | null;
 };
 
 /** Ce que renvoie la fonction `etat_salon` (format de la base). */
@@ -37,6 +41,8 @@ type EtatSalonBase = {
   createur: string;
   statut: StatutSalon;
   depart_prevu_le: string | null;
+  revanche: string | null;
+  revanche_par: string | null;
   maintenant: string;
   joueurs: { user_id: string; pseudo: string; avatar: string }[];
 };
@@ -93,6 +99,15 @@ export async function lancerSalon(salonId: string): Promise<boolean> {
   return data === true;
 }
 
+/**
+ * « Rejouer » après une partie : rejoint la revanche déjà proposée par un autre joueur, sinon en crée
+ * une (mêmes réglages). Renvoie le salon de la revanche.
+ */
+export async function rejouerSalon(salonId: string): Promise<Resultat> {
+  const { data, error } = await supabase.rpc('rejouer_salon', { p_room: salonId });
+  return resultat(data, error);
+}
+
 export type Lecture =
   | { statut: 'trouve'; salon: Salon; /** Heure serveur − heure du téléphone, en ms. */ decalageMs: number }
   | { statut: 'absent' }
@@ -125,6 +140,8 @@ export async function lireSalon(salonId: string): Promise<Lecture> {
       createur: base.createur,
       statut: base.statut,
       departPrevuMs: base.depart_prevu_le ? Date.parse(base.depart_prevu_le) : null,
+      revanche: base.revanche,
+      revanchePar: base.revanche_par,
       joueurs: base.joueurs.map((j) => ({
         userId: j.user_id,
         pseudo: j.pseudo,

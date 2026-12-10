@@ -230,6 +230,8 @@ export type Database = {
           id: string
           nombre_manches: number
           prive: boolean
+          revanche: string | null
+          revanche_par: string | null
           statut: string
           theme: string
         }
@@ -244,6 +246,8 @@ export type Database = {
           id?: string
           nombre_manches: number
           prive: boolean
+          revanche?: string | null
+          revanche_par?: string | null
           statut?: string
           theme: string
         }
@@ -257,10 +261,19 @@ export type Database = {
           id?: string
           nombre_manches?: number
           prive?: boolean
+          revanche?: string | null
+          revanche_par?: string | null
           statut?: string
           theme?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "rooms_revanche_fkey"
+            columns: ["revanche"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "rooms_theme_fkey"
             columns: ["theme"]
@@ -412,6 +425,10 @@ export type Database = {
         Args: { p_annee: number; p_theme: string; p_themes: string[] }
         Returns: boolean
       }
+      classement_salon: {
+        Args: { p_numero: number; p_room: string }
+        Returns: Json
+      }
       code_salon_libre: { Args: Record<PropertyKey, never>; Returns: string }
       creer_salon_prive: {
         Args: {
@@ -472,6 +489,7 @@ export type Database = {
       quitter_salon: { Args: { p_room: string }; Returns: undefined }
       rejoindre_partie_rapide: { Args: { p_theme: string }; Returns: string }
       rejoindre_salon: { Args: { p_code: string }; Returns: string }
+      rejouer_salon: { Args: { p_room: string }; Returns: string }
       repondre_artiste: {
         Args: {
           p_choix: string
@@ -490,6 +508,7 @@ export type Database = {
         }
         Returns: Json
       }
+      resultats_salon: { Args: { p_room: string }; Returns: Json }
       retirer_du_salon: {
         Args: { p_room: string; p_user: string }
         Returns: undefined

@@ -76,6 +76,7 @@ export const fr = {
       salon_demarre: 'La partie a déjà commencé dans ce salon.',
       theme_injouable: 'Ce thème n’a pas encore assez de morceaux.',
       reglages_invalides: 'Ces réglages ne sont pas possibles pour ce thème.',
+      partie_pas_finie: 'La partie n’est pas encore terminée.',
       autre: 'Connexion impossible. Réessaie dans un instant.',
     },
   },
@@ -94,8 +95,6 @@ export const fr = {
     derniereManche: 'C’était la dernière manche',
     classement: 'Classement',
     toi: 'Toi',
-    terminee: 'Partie terminée',
-    termineeDetail: 'Le podium arrivera à la prochaine étape du projet.',
     retour: 'Retour',
     quitter: {
       titre: 'Quitter la partie ?',
@@ -103,6 +102,30 @@ export const fr = {
       confirmer: 'Quitter',
       annuler: 'Continuer',
     },
+  },
+
+  resultatsEnLigne: {
+    /** Ex. « Partie en ligne · Films ». */
+    surtitre: (theme: string) => `Partie en ligne · ${theme}`,
+    titre: 'Résultats',
+    chargement: 'Calcul des résultats…',
+    /** Ex. « 2e sur 4 ». */
+    place: (rang: number, total: number) => `${rang === 1 ? '1er' : `${rang}e`} sur ${total}`,
+    taPlace: 'Ta place',
+    /** Petit mot selon la place. */
+    appreciations: {
+      victoire: 'Victoire !',
+      podium: 'Sur le podium !',
+      autre: 'La revanche sera la bonne !',
+    },
+    tuileScore: 'Score',
+    classementComplet: 'Classement complet',
+    rejouer: 'Rejouer',
+    rejouerDetail: 'Même thème, mêmes réglages',
+    /** Ex. « Léa propose une revanche ! ». */
+    revancheProposee: (pseudo: string) => `${pseudo} propose une revanche !`,
+    rejoindreRevanche: 'Rejoindre la revanche',
+    retour: 'Retour',
   },
 
   salon: {

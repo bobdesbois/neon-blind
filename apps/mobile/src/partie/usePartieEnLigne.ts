@@ -14,11 +14,13 @@ import { useCompte } from '@/src/supabase/Compte';
 import {
   demanderExtrait,
   lireManches,
+  lireResultats,
   lireRevelation,
   type MancheEnLigne,
   mesurerDecalage,
   repondreArtisteEnLigne,
   repondreTitreEnLigne,
+  type ResultatsEnLigne,
   type Revelation,
   terminerSalon,
 } from '@/src/supabase/partieEnLigne';
@@ -43,6 +45,8 @@ const TIC_MS = 100;
 const RELECTURE_MIN_MS = 1500;
 /** Délai entre deux demandes de révélation (pas encore disponible, réseau…). */
 const RELECTURE_REVELATION_MS = 700;
+/** Délai entre deux demandes des résultats de fin de partie. */
+const RELECTURE_RESULTATS_MS = 1500;
 const PRECHARGEMENT_MS = PARTIE_EN_LIGNE.prechargementS * 1000;
 
 /**
@@ -53,7 +57,7 @@ const PRECHARGEMENT_MS = PARTIE_EN_LIGNE.prechargementS * 1000;
  *  - le lance pile à l'heure de départ, et l'arrête à la fin de l'écoute ;
  *  - envoie les réponses à la base, qui dit juste ou faux et compte les points ;
  *  - à la fin de l'écoute, demande la révélation (réponse + classement provisoire) ;
- *  - à la fin, demande à la base de clore la partie.
+ *  - à la fin, demande à la base de clore la partie, puis les résultats (classement final, relevé).
  */
 export function usePartieEnLigne(salonId: string) {
   /** Heure serveur − heure du téléphone, en ms (null tant que pas mesuré). */
@@ -64,6 +68,7 @@ export function usePartieEnLigne(salonId: string) {
   const [reponses, setReponses] = useState<ReadonlyMap<number, ReponsesManche>>(new Map());
   const [revelations, setRevelations] = useState<ReadonlyMap<number, Revelation>>(new Map());
   const [pochettes, setPochettes] = useState<ReadonlyMap<number, string | null>>(new Map());
+  const [resultats, setResultats] = useState<ResultatsEnLigne | null>(null);
   const compte = useCompte();
   const userId = compte.statut === 'connecte' ? compte.userId : null;
 
@@ -204,6 +209,27 @@ export function usePartieEnLigne(salonId: string) {
     });
   }, [numeroARevele, revelations, maintenant, salonId]);
 
+  // 8 bis. Fin de partie : résultats (classement final et mon relevé), puis les pochettes manquantes
+  //    (manches dont on n'a pas vu la révélation).
+  const derniereDemandeResultats = useRef(0);
+  const pochettesConnues = useRef(pochettes);
+  pochettesConnues.current = pochettes;
+  useEffect(() => {
+    if (!terminee || resultats) return;
+    if (Date.now() - derniereDemandeResultats.current < RELECTURE_RESULTATS_MS) return;
+    derniereDemandeResultats.current = Date.now();
+    void lireResultats(salonId).then((lus) => {
+      if (!lus) return;
+      setResultats(lus);
+      for (const m of lus.manches) {
+        if (pochettesConnues.current.has(m.numero)) continue;
+        void recupererPochette(m.deezerId).then((pochette) => {
+          setPochettes((avant) => new Map(avant).set(m.numero, pochette));
+        });
+      }
+    });
+  }, [terminee, resultats, maintenant, salonId]);
+
   // 9. Réponses : envoyées à la base, qui renvoie juste/faux et les points.
   const majReponses = useCallback((numero: number, changement: Partial<ReponsesManche>) => {
     setReponses((avant) => new Map(avant).set(numero, { ...(avant.get(numero) ?? AUCUNE_REPONSE), ...changement }));
@@ -300,5 +326,9 @@ export function usePartieEnLigne(salonId: string) {
     classement: derniereRevelation?.classement ?? [],
     score: scoreRevele + pointsEnAttente,
     userId,
+    /** Fin de partie : classement final et mon relevé (null tant qu'ils ne sont pas arrivés). */
+    resultats,
+    /** Pochettes des morceaux, par numéro de manche. */
+    pochettes,
   };
 }
