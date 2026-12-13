@@ -141,6 +141,7 @@ export default function EcranPartie() {
                         actif
                         onChoisir={choisirArtiste}
                       />
+                      {manche.reponseArtiste && <BandeauReponse question="artiste" reponse={manche.reponseArtiste} />}
                     </>
                   ) : (
                     <GrilleChoix

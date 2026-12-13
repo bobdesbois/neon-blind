@@ -65,6 +65,13 @@ export const fr = {
       `Salon public · ${theme} · ${manches} manches · ${secondes} s`,
     entreAmis: 'Entre amis',
     creerSalon: 'Créer un salon privé',
+    /** Ex. « Partie en cours · Films ». */
+    partieEnCours: (theme: string) => `Partie en cours · ${theme}`,
+    /** Ex. « Salon en attente · Films ». */
+    salonEnAttente: (theme: string) => `Salon en attente · ${theme}`,
+    reprendre: 'Reprendre',
+    /** Ex. « Salon K7NX ». */
+    codeSalon: (code: string) => `Salon ${code}`,
     rejoindreAvecCode: 'Rejoindre avec un code',
     exempleCode: 'K7NX',
     rejoindre: 'Rejoindre',
@@ -98,7 +105,7 @@ export const fr = {
     retour: 'Retour',
     quitter: {
       titre: 'Quitter la partie ?',
-      message: 'Les autres joueurs continueront sans toi.',
+      message: 'Tu gardes tes points, et tu pourras reprendre la partie depuis l’onglet En ligne tant qu’elle n’est pas finie.',
       confirmer: 'Quitter',
       annuler: 'Continuer',
     },
@@ -280,6 +287,8 @@ export const fr = {
     questionArtiste: 'Qui chante ?',
     /** Ex. « Titre trouvé · 2,4 s ». */
     titreTrouve: (secondes: string) => `Titre trouvé · ${secondes} s`,
+    /** Ex. « Artiste trouvé · 3,1 s ». */
+    artisteTrouve: (secondes: string) => `Artiste trouvé · ${secondes} s`,
     rate: 'Raté !',
     tropTard: 'Temps écoulé',
     cetait: 'C’était…',

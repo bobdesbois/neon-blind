@@ -158,6 +158,7 @@ export function PartieEnLigne({ salon, onQuitter, onRejouer, rejouerEnCours, err
                         actif={!mesReponses.envoi && !mesReponses.close}
                         onChoisir={partie.choisirArtiste}
                       />
+                      {mesReponses.artiste && <BandeauReponse question="artiste" reponse={mesReponses.artiste} />}
                     </>
                   ) : manche.choixTitres ? (
                     <GrilleChoix

@@ -1,10 +1,10 @@
-import { departPossible } from '@neon-blind/shared';
+import { departPossible, SALON } from '@neon-blind/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { supabase } from '@/src/supabase/client';
 import { useCompte } from '@/src/supabase/Compte';
-import { lancerSalon, lireSalon, type Salon } from '@/src/supabase/salons';
+import { lancerSalon, lireSalon, type Salon, signalerPresence } from '@/src/supabase/salons';
 
 export type EtatSalon =
   | { statut: 'chargement' }
@@ -22,6 +22,7 @@ const TIC_MS = 250;
  * Suit un salon en direct :
  *  - relit son état à chaque annonce de la base (arrivée, départ, démarrage…) ;
  *  - sait qui a l'app ouverte sur ce salon (Presence) ;
+ *  - en attente, donne signe de vie à la base (sinon elle nous retire au bout d'un moment) ;
  *  - tient l'heure du serveur à jour pour le compte à rebours ;
  *  - salon public : à la fin du délai, demande le départ (tous les téléphones le font,
  *    la base n'accepte qu'une fois).
@@ -102,6 +103,25 @@ export function useSalon(salonId: string | null) {
       abonnement.remove();
     };
   }, [enAttente, charger]);
+
+  // Signe de vie (salle d'attente) : tout de suite, régulièrement, et à chaque retour dans l'app.
+  // Si la base nous a retirés entre-temps (app restée trop longtemps en arrière-plan), on relit.
+  useEffect(() => {
+    if (!enAttente || !salonId) return;
+    const signaler = () =>
+      void signalerPresence(salonId).then((present) => {
+        if (present === false) void charger();
+      });
+    signaler();
+    const minuterie = setInterval(signaler, SALON.signeDeVieS * 1000);
+    const abonnement = AppState.addEventListener('change', (etatApp) => {
+      if (etatApp === 'active') signaler();
+    });
+    return () => {
+      clearInterval(minuterie);
+      abonnement.remove();
+    };
+  }, [enAttente, salonId, charger]);
 
   // Compte à rebours (salon public).
   const avecCompteARebours = enAttente && salon?.departPrevuMs != null;

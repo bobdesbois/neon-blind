@@ -7,18 +7,23 @@ import { lueur, transparence } from '@/src/neon';
 import { polices } from '@/src/polices';
 
 type Props = {
-  /** Réponse au titre (null : pas répondu, temps écoulé). */
+  /** Réponse (null : pas répondu, temps écoulé). */
   reponse: Reponse | null;
+  /** Question à laquelle on a répondu (titre par défaut). */
+  question?: 'titre' | 'artiste';
 };
 
-/** Bandeau après la réponse au titre : vert « Titre trouvé · 2,4 s  +850 », ou rouge « Raté ! ». */
-export function BandeauReponse({ reponse }: Props) {
+/**
+ * Bandeau après une réponse : vert « Titre trouvé · 2,4 s  +850 » (ou « Artiste trouvé · 3,1 s  +420 »),
+ * ou rouge « Raté ! ».
+ */
+export function BandeauReponse({ reponse, question = 'titre' }: Props) {
   const juste = reponse?.juste === true;
   const couleur = juste ? couleurs.vert : couleurs.rouge;
   const message = !reponse
     ? textes.partie.tropTard
     : juste
-      ? textes.partie.titreTrouve(formaterSecondes(reponse.tempsMs))
+      ? (question === 'titre' ? textes.partie.titreTrouve : textes.partie.artisteTrouve)(formaterSecondes(reponse.tempsMs))
       : textes.partie.rate;
 
   return (

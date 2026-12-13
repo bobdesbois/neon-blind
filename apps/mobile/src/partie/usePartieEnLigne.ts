@@ -191,8 +191,16 @@ export function usePartieEnLigne(salonId: string) {
   }, [terminee, maintenant, salonId]);
 
   // 8. Révélation : demandée à la base dès la fin de l'écoute (réessayée si pas encore prête).
+  //    En reprenant une partie en pleine écoute, on demande aussi la révélation précédente : elle donne
+  //    le classement et le score à jour.
   const numeroARevele =
-    phase.phase === 'revelation' ? phase.numero : phase.phase === 'terminee' ? (horaire.at(-1)?.numero ?? null) : null;
+    phase.phase === 'revelation'
+      ? phase.numero
+      : phase.phase === 'terminee'
+        ? (horaire.at(-1)?.numero ?? null)
+        : phase.phase === 'ecoute' && phase.numero > 1 && revelations.size === 0
+          ? phase.numero - 1
+          : null;
   const derniereDemandeRevelation = useRef(0);
   useEffect(() => {
     if (numeroARevele === null || revelations.has(numeroARevele)) return;

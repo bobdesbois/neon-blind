@@ -11,6 +11,14 @@ export const SALON = {
   joueursMin: 2,
   /** Salon public : départ automatique 20 s après la dernière arrivée. */
   attenteS: 20,
+  /** En salle d'attente, chaque téléphone donne signe de vie à ce rythme. */
+  signeDeVieS: 15,
+  /**
+   * Sans signe de vie depuis ce temps, un joueur est retiré de la salle d'attente (app fermée…).
+   * Salon privé : plus long, le temps d'aller partager le code dans une autre app.
+   */
+  absenceMaxPubliqueS: 60,
+  absenceMaxPriveeS: 600,
 } as const;
 
 /** Caractères d'un code de salon : sans I, O, 0 ni 1, qu'on confond facilement. */

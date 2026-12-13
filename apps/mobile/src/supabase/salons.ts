@@ -108,6 +108,28 @@ export async function rejouerSalon(salonId: string): Promise<Resultat> {
   return resultat(data, error);
 }
 
+/** « Je suis toujours là » (salle d'attente). Faux : on n'est plus dans le salon ; null : pas de réseau. */
+export async function signalerPresence(salonId: string): Promise<boolean | null> {
+  const { data, error } = await supabase.rpc('signaler_presence', { p_room: salonId });
+  if (error) {
+    console.warn('Salon : signe de vie impossible', error.message);
+    return null;
+  }
+  return data === true;
+}
+
+export type MaPartie = { id: string; code: string; theme: string; statut: 'attente' | 'en_cours' };
+
+/** Mon salon en cours (salle d'attente ou partie pas finie), à reprendre ; null s'il n'y en a pas. */
+export async function maPartieEnCours(): Promise<MaPartie | null> {
+  const { data, error } = await supabase.rpc('ma_partie_en_cours');
+  if (error || !data) {
+    if (error) console.warn('Salon : partie en cours illisible', error.message);
+    return null;
+  }
+  return data as unknown as MaPartie;
+}
+
 export type Lecture =
   | { statut: 'trouve'; salon: Salon; /** Heure serveur − heure du téléphone, en ms. */ decalageMs: number }
   | { statut: 'absent' }

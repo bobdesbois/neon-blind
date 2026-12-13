@@ -147,6 +147,7 @@ export type Database = {
           rejoint_le: string
           room_id: string
           user_id: string
+          vu_le: string
         }
         ComputedFields: never
         Insert: {
@@ -155,6 +156,7 @@ export type Database = {
           rejoint_le?: string
           room_id: string
           user_id: string
+          vu_le?: string
         }
         Update: {
           avatar?: string
@@ -162,6 +164,7 @@ export type Database = {
           rejoint_le?: string
           room_id?: string
           user_id?: string
+          vu_le?: string
         }
         Relationships: [
           {
@@ -449,6 +452,7 @@ export type Database = {
       etat_salon: { Args: { p_room: string }; Returns: Json }
       heure_serveur: { Args: Record<PropertyKey, never>; Returns: string }
       lancer_salon: { Args: { p_room: string }; Returns: boolean }
+      ma_partie_en_cours: { Args: Record<PropertyKey, never>; Returns: Json }
       manches_salon: { Args: { p_room: string }; Returns: Json }
       membre_du_canal: { Args: { p_canal: string }; Returns: boolean }
       mes_stats_solo: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -472,6 +476,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      nettoyer_salons: { Args: Record<PropertyKey, never>; Returns: undefined }
       points_rapidite: {
         Args: {
           p_base: number
@@ -509,6 +514,7 @@ export type Database = {
         Returns: Json
       }
       resultats_salon: { Args: { p_room: string }; Returns: Json }
+      retirer_absents: { Args: { p_theme: string }; Returns: undefined }
       retirer_du_salon: {
         Args: { p_room: string; p_user: string }
         Returns: undefined
@@ -517,6 +523,7 @@ export type Database = {
         Args: { p_numero: number; p_room: string }
         Returns: Json
       }
+      signaler_presence: { Args: { p_room: string }; Returns: boolean }
       temps_reponse_retenu: {
         Args: {
           p_manche: Omit<

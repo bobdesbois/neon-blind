@@ -12,9 +12,9 @@ import {
   THEMES,
   themeJouable,
 } from '@neon-blind/shared';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -29,7 +29,13 @@ import { lueur, transparence } from '@/src/neon';
 import { polices } from '@/src/polices';
 import { useNavigationUnique } from '@/src/navigation/useNavigationUnique';
 import { useCompte } from '@/src/supabase/Compte';
-import { rejoindrePartieRapide, rejoindreSalon, type Resultat } from '@/src/supabase/salons';
+import {
+  type MaPartie,
+  maPartieEnCours,
+  rejoindrePartieRapide,
+  rejoindreSalon,
+  type Resultat,
+} from '@/src/supabase/salons';
 
 /** Thèmes qui ont assez de morceaux pour une partie (la base fait la même vérification). */
 const THEMES_JOUABLES = THEMES.filter((t) => themeJouable(CATALOGUE_TEST, t)).map((t) => ({
@@ -37,9 +43,16 @@ const THEMES_JOUABLES = THEMES.filter((t) => themeJouable(CATALOGUE_TEST, t)).ma
   nom: textes.themes[t],
 }));
 
+/** Nom affiché d'un thème venu de la base (le code brut s'il est inconnu de cette version de l'app). */
+function nomTheme(theme: string): string {
+  const connu = THEMES.find((t) => t === theme);
+  return connu ? textes.themes[connu] : theme;
+}
+
 /**
  * Onglet « En ligne » (cahier des charges §4.3) : partie rapide dans un salon public,
  * création d'un salon privé, ou entrée dans un salon avec son code.
+ * Si on a quitté une partie pas encore finie (ou fermé l'app), on peut la reprendre.
  */
 export default function EcranEnLigne() {
   const t = textes.enLigne;
@@ -53,6 +66,21 @@ export default function EcranEnLigne() {
   const [erreur, setErreur] = useState<string | null>(null);
   // Un seul écran de salon ouvert, même après plusieurs appuis.
   const unique = useNavigationUnique();
+
+  // Partie à reprendre : vérifiée à chaque ouverture de l'onglet.
+  const [aReprendre, setAReprendre] = useState<MaPartie | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (!connecte) return;
+      let actif = true;
+      void maPartieEnCours().then((partie) => {
+        if (actif) setAReprendre(partie);
+      });
+      return () => {
+        actif = false;
+      };
+    }, [connecte]),
+  );
 
   /** Lance une action ; si elle réussit, ouvre la salle d'attente du salon. */
   const agir = async (action: () => Promise<Resultat>) => {
@@ -79,6 +107,22 @@ export default function EcranEnLigne() {
             <TitreNeon variante="surtitre">{textes.nomApp}</TitreNeon>
             <TitreNeon variante="ecran">{t.titre}</TitreNeon>
           </View>
+
+          {aReprendre && (
+            <CarteNeon allumee couleur={couleurs.rose} style={styles.carteReprendre}>
+              <Text style={styles.libelle}>{t.codeSalon(aReprendre.code)}</Text>
+              <Text style={styles.texteReprendre}>
+                {aReprendre.statut === 'en_cours'
+                  ? t.partieEnCours(nomTheme(aReprendre.theme))
+                  : t.salonEnAttente(nomTheme(aReprendre.theme))}
+              </Text>
+              <BoutonPrincipal
+                titre={t.reprendre}
+                icone={icones.jouer}
+                onPress={unique(() => router.push({ pathname: '/salon', params: { id: aReprendre.id } }))}
+              />
+            </CarteNeon>
+          )}
 
           <View style={styles.section}>
             <TitreNeon variante="section">{t.theme}</TitreNeon>
@@ -176,6 +220,16 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: espacements.m,
+  },
+  carteReprendre: {
+    gap: espacements.s,
+  },
+  texteReprendre: {
+    color: couleurs.texte,
+    fontFamily: polices.gras,
+    fontSize: 16,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
   },
   carteTheme: {
     flexDirection: 'row',
