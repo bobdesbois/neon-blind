@@ -134,6 +134,10 @@ Référence : `docs/design/maquette-neon.png`.
   - Reste en suspens : classements hebdo/mensuels (étape 6) ; stats des parties en ligne dans « Mes stats » ; modifier les réglages d'un salon privé pendant l'attente ; « Jouer en solo en attendant » sans quitter le salon ; invitation par lien et QR code (étape 4).
   - Ordre revu : 3.3 manches synchronisées **et** fonction « extrait » (elle a besoin des manches), 3.4 réponses validées par la base et révélation, 3.5 résultats à plusieurs, 3.6 robustesse (joueurs qui disparaissent, salons abandonnés), 3.7 vérification finale.
 
+- **Étape 4 — en cours.** Décision du 14/12/2026 : le dépôt GitHub `neon-blind` passe en **public** (GitHub Pages gratuit l'exige ; historique vérifié : aucun secret), pages publiées par GitHub Actions.
+  - 4.1 (14/12/2026) : bouton « Inviter » dans la salle d'attente (menu de partage du téléphone : code + lien) ; page d'invitation `https://bobdesbois.github.io/neon-blind/join/?code=K7NX` (code en grand, « Ouvrir Néon Blind », « Copier le code », marche à suivre si l'app ne s'ouvre pas) ; l'app s'ouvre directement dans le salon (`neonblind://join/K7NX`, adresse Expo Go pendant le développement). Pas d'ouverture automatique de l'app par la page : un appui sur le bouton (sinon erreur affichée sur iPhone quand l'app n'est pas installée).
+  - À venir : 4.2 QR code du salon sur l'écran d'attente.
+
 > À prévoir à l'étape 7 — **le catalogue en grand** (la base tient sans problème des dizaines de milliers de fiches : ~200 octets par morceau, pas d'audio) :
 > - **Choisir les morceaux** : importer en masse depuis des listes Deezer (tops par décennie, playlists par style, musiques de films…), puis filtrer automatiquement (morceaux peu écoutés, doublons, versions live, reprises, karaoké, comme `npm run catalogue`). Un blind test n'est amusant qu'avec des titres connus : pas question de « tout prendre ».
 > - **Envoyer seulement les changements** : au-delà d'environ 1 000 morceaux, `npm run catalogue:base` ne doit plus réécrire tout le catalogue à chaque migration, mais seulement les morceaux ajoutés, modifiés ou retirés.

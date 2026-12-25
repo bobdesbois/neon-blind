@@ -1,0 +1,153 @@
+/*
+ * Style néon de la page d'invitation, pensé pour un téléphone.
+ * Les couleurs (--fond, --rose, --cyan…) viennent du code commun, via main.ts.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: #0b0614;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: 'Oxanium', system-ui, sans-serif;
+}
+
+.page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 20px;
+  overflow: hidden;
+  /* Les lueurs (z-index -1) restent dans la page, devant le fond. */
+  isolation: isolate;
+  text-align: center;
+}
+
+/* Grandes lueurs d'ambiance floues, comme sur le téléphone. */
+.halo {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.halo-violet {
+  width: 320px;
+  height: 320px;
+  top: -120px;
+  left: -100px;
+  background: var(--violet);
+  opacity: 0.3;
+}
+
+.halo-rose {
+  width: 280px;
+  height: 280px;
+  bottom: -120px;
+  right: -80px;
+  background: var(--rose);
+  opacity: 0.18;
+}
+
+.titre {
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 6px var(--rose),
+    0 0 20px var(--rose);
+}
+
+.invite {
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  text-shadow: 0 0 10px var(--cyan);
+}
+
+.carte {
+  padding: 20px;
+  border-radius: 20px;
+  border: 1.5px solid var(--rose);
+  background: var(--carte);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--rose) 55%, transparent);
+}
+
+.libelle {
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--texteDiscret);
+}
+
+.code {
+  font-weight: 800;
+  font-size: 56px;
+  letter-spacing: 12px;
+  /* Compense l'espace ajouté après la dernière lettre, pour bien centrer. */
+  margin-right: -12px;
+  color: var(--rose);
+  text-shadow: 0 0 18px var(--rose);
+}
+
+.bouton {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.bouton:active {
+  transform: scale(0.97);
+}
+
+.bouton-principal {
+  border: none;
+  color: var(--texte);
+  background: var(--rose);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--rose) 75%, transparent);
+}
+
+.bouton-secondaire {
+  border: 1.5px solid var(--cyan);
+  color: var(--cyan);
+  background: transparent;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--cyan) 40%, transparent);
+}
+
+.texte {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texte);
+}
+
+.discret {
+  color: var(--texteDiscret);
+}

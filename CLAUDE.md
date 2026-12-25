@@ -35,12 +35,14 @@ Toutes se lancent **à la racine** du projet.
 - `npm install` — installe tout le monorepo (un seul `node_modules` à la racine)
 - `npm run mobile` — lance l'app (scanner le QR code avec Expo Go ; si le téléphone ne se connecte pas : `npm run mobile -- --tunnel`)
 - `npm run tv` — lance la page TV sur http://localhost:5173 (l'adresse « Network » marche depuis le téléphone ou la TV)
+- `npm run join` — lance la page d'invitation (ajouter `?code=K7NX` à l'adresse « Network » affichée pour la voir sur le téléphone)
 - `npm run typecheck` — vérifie TypeScript dans tous les projets
 - `npm test` — lance les tests automatiques (Vitest) des règles du jeu (`packages/shared/src/*.test.ts`)
 - `npm run catalogue` — réimporte le catalogue de test depuis l'API Deezer : lit la sélection `scripts/catalogue/selection-test.ts`, écrit `packages/shared/src/donnees/catalogue-test.json` (puis relancer `npm test`)
 - `npm run catalogue:base` — écrit une **nouvelle migration** qui copie ce catalogue (et la liste des thèmes) dans la table `tracks` de la base ; l'envoyer ensuite avec `npx supabase db push --remote`. À refaire après chaque `npm run catalogue`
 - `npm run pays` — refabrique la liste des pays et régions en français (`packages/shared/src/donnees/pays.json`) depuis les listes ISO installées avec Linux (paquet `iso-codes`)
 - `npm run build --workspace=@neon-blind/tv` — construit la page TV pour la mise en ligne (`apps/tv/dist`)
+- `npm run build --workspace=@neon-blind/join` — construit la page d'invitation (`apps/join/dist`) ; la mise en ligne, elle, se fait toute seule à chaque `git push` (GitHub Actions, voir étape 4)
 - `cd apps/mobile && npx expo install <paquet>` — ajoute une bibliothèque à l'app, en version compatible Expo
 - `cd apps/mobile && npx expo-doctor` — diagnostic de l'app Expo
 - Supabase (outil relié au projet en ligne `neon-blind`, ref `sjvescjjebjxsnatpmuy` ; **sans `--remote`, les commandes visent une base locale qui n'existe pas**) :
@@ -50,7 +52,7 @@ Toutes se lancent **à la racine** du projet.
   - `npx supabase db query --remote --read-only "select …"` — lire la base en ligne (lecture seule, sans risque) ; sans `--read-only`, l'outil exige `--yes` : demander à Thomas avant
   - `npx supabase gen types --remote > apps/mobile/src/supabase/types-base.ts` — régénère les types TypeScript de la base (à faire après chaque migration, puis remettre les 2 lignes d'en-tête du fichier)
   - Ne **jamais** lancer `npx supabase db reset --remote` (efface toute la base en ligne) sans l'accord explicite de Thomas.
-- `git push` — sauvegarde les commits sur GitHub (dépôt **privé** https://github.com/bobdesbois/neon-blind ; à passer en public, ou doubler d'un dépôt public pour les pages, à l'étape 4 car GitHub Pages gratuit exige un dépôt public)
+- `git push` — sauvegarde les commits sur GitHub (dépôt https://github.com/bobdesbois/neon-blind, **public** depuis l'étape 4 car GitHub Pages gratuit l'exige : n'y mettre aucun secret)
 
 ## Repères techniques (étape 0)
 - Versions : Node 22, Expo SDK 58 (React Native 0.88, React 19.3.0), Vite 8, TypeScript 6. **React doit avoir exactement la même version** dans `apps/mobile` et `apps/tv` (une seule copie dans `node_modules`).
@@ -93,3 +95,11 @@ Toutes se lancent **à la racine** du projet.
 - **Edge Function `extrait`** (`supabase/functions/extrait/index.ts`, Deno) : vérifie la session, appelle `deezer_id_pour_extrait` (réservée à `service_role`) puis Deezer, et ne renvoie que l'adresse de l'extrait. Mise en ligne : `npx supabase functions deploy extrait --use-api --no-verify-jwt` (l'outil exige `--yes` : demander à Thomas). `useLecteurExtrait` accepte une option `recuperer` (Solo : Deezer en direct ; en ligne : cette fonction).
 - **Sécurité vérifiée** (13/12/2026, fin de l'étape 3) : 39 essais de triche par l'API publique, tous refusés (script refait à chaque besoin : comptes invités + appels `rpc`, `GET/PATCH/POST /rest/v1/<table>`, `POST /functions/v1/extrait`). Avertissements attendus de `npx supabase db advisors --remote` : fonctions security definer appelables par les joueurs (voulu : c'est par elles que tout passe), « accès anonyme » (les comptes invités sont des comptes anonymes ; tables pg_cron hors de l'API), protection des mots de passe non utilisée.
 - Tester la base sans téléphone : petits scripts (Python `urllib` ou Node + `@supabase/supabase-js`) qui créent des comptes invités par l'API publique ; ils restent ensuite dans la base (à effacer depuis le tableau de bord, Authentication).
+
+## Repères techniques (étape 4 : invitations)
+- **Lien d'invitation** : `packages/shared/src/invitation.ts` — `lienInvitation(code)` → `https://bobdesbois.github.io/neon-blind/join/?code=K7NX`, `lienApp(code)` → `neonblind://join/K7NX` (schéma `scheme` de `app.json`), `lireInvitation` (lu par la page). Le lien ne contient que des caractères simples, sans `%` : un lien codé n'était pas cliquable dans WhatsApp.
+- **Expo Go ne connaît pas `neonblind://`** : pendant le développement (`__DEV__`), le lien partagé emporte aussi le serveur du projet (`&dev=192.168.1.172:8081`, tiré de `Linking.createURL` par `serveurExpoGo`) et la page rouvre `exp://<serveur>/--/join/K7NX` ; il ne marche donc que sur le même Wi-Fi, `npm run mobile` lancé. La page n'accepte comme serveur qu'un PC du réseau local (192.168…, 10…, 172.16-31…) ou un tunnel Expo (`…exp.direct`). Une vraie version de l'app utilisera `neonblind://`.
+- **App** : bouton « Inviter » dans la salle d'attente (`app/salon.tsx`, menu de partage `Share` de React Native) ; écran `app/join/[code].tsx` ouvert par le lien (attend la connexion du compte, `rejoindre_salon`, puis remplace l'écran par la salle d'attente). Aucune nouvelle fonction dans la base.
+- **Page `apps/join`** : Vite + TypeScript sans React (page minuscule, ~12 Ko de JavaScript). Le texte est posé avec `textContent` (jamais de HTML venu de l'adresse). Titre et aperçu WhatsApp (`og:`) écrits dans le HTML à la fabrication (`vite.config.ts`, qui importe directement `textes/fr.ts` et `theme.ts` avec leur extension). Bouton « Ouvrir Néon Blind » = vrai lien touché par le joueur (les navigateurs refusent d'ouvrir une app sans geste ; pas d'ouverture automatique, qui afficherait une erreur sur iPhone quand l'app n'est pas installée).
+- **Mise en ligne** : `.github/workflows/pages.yml` (GitHub Actions) fabrique la page et la publie sur GitHub Pages à chaque `git push` qui la touche (réglage du dépôt : Settings → Pages → Source « GitHub Actions »). Chaque page dans son sous-dossier du site (`site/join`, plus tard `site/tv`).
+- `packages/shared/package.json` déclare `"type": "module"` et `"sideEffects": false` (Vite n'embarque que ce que la page utilise) : garder le code commun **sans effet de bord** à l'import.

@@ -2,15 +2,18 @@ import {
   arrondis,
   couleurs,
   espacements,
+  lienInvitation,
   SALON,
   secondesAvantDepart,
+  serveurExpoGo,
   textes,
   THEMES,
 } from '@neon-blind/shared';
+import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AvatarNeon } from '@/src/composants/AvatarNeon';
@@ -30,6 +33,22 @@ import { quitterSalon, rejouerSalon, type Salon } from '@/src/supabase/salons';
 function nomTheme(theme: string): string {
   const connu = THEMES.find((t) => t === theme);
   return connu ? textes.themes[connu] : theme;
+}
+
+/**
+ * Ouvre le menu de partage du téléphone (WhatsApp, SMS…) avec le code et le lien d'invitation.
+ * Pendant le développement, le lien emporte aussi le serveur du projet ouvert dans Expo Go
+ * (« 192.168.1.172:8081 »), pour que la page d'invitation sache rouvrir Expo Go sur ce salon.
+ */
+async function inviter(salon: Salon): Promise<void> {
+  const serveurDev = __DEV__ ? serveurExpoGo(Linking.createURL(`join/${salon.code}`)) : undefined;
+  try {
+    await Share.share({
+      message: textes.salon.messageInvitation(nomTheme(salon.theme), salon.code, lienInvitation(salon.code, serveurDev)),
+    });
+  } catch (e: unknown) {
+    console.warn('Invitation : partage impossible', e);
+  }
 }
 
 /**
@@ -98,6 +117,14 @@ export default function EcranSalon() {
             {salon.code}
           </Text>
           {salon.prive && salon.statut === 'attente' && <Text style={styles.detail}>{t.partagerCode}</Text>}
+          {salon.statut === 'attente' && (
+            <BoutonSecondaire
+              titre={t.inviter}
+              icone={icones.partager}
+              onPress={() => void inviter(salon)}
+              style={styles.boutonInviter}
+            />
+          )}
         </CarteNeon>
 
         <Text style={styles.reglages}>
@@ -300,6 +327,10 @@ const styles = StyleSheet.create({
     color: couleurs.texteDiscret,
     fontSize: 13,
     textAlign: 'center',
+  },
+  boutonInviter: {
+    alignSelf: 'stretch',
+    marginTop: espacements.s,
   },
   reglages: {
     color: couleurs.texte,

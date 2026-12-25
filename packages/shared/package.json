@@ -2,9 +2,11 @@
   "name": "@neon-blind/shared",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "description": "Code commun : style néon, textes, règles du jeu, calcul des points",
   "main": "src/index.ts",
   "types": "src/index.ts",
+  "sideEffects": false,
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

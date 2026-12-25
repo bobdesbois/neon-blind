@@ -167,6 +167,36 @@ export const fr = {
     chargement: 'Entrée dans le salon…',
     erreur: 'Impossible de lire le salon.',
     reessayer: 'Réessayer',
+    inviter: 'Inviter',
+    /** Message envoyé avec le menu de partage du téléphone. */
+    messageInvitation: (theme: string, code: string, lien: string) =>
+      `Viens jouer à Néon Blind avec moi ! Blind test ${theme}, code du salon : ${code}\n${lien}`,
+  },
+
+  /** Écran de l'app ouvert par un lien d'invitation (neonblind://join/K7NX). */
+  invitation: {
+    /** Ex. « Entrée dans le salon K7NX… ». */
+    entree: (code: string) => `Entrée dans le salon ${code}…`,
+    attenteConnexion: 'Connexion…',
+    horsLigne: 'Pas de connexion : impossible de rejoindre le salon.',
+    lienInvalide: 'Ce lien d’invitation est incomplet. Demande le code du salon à la personne qui t’a invité.',
+    reessayer: 'Réessayer',
+    retour: 'Retour',
+  },
+
+  /** Page web d'invitation (apps/join), ouverte depuis le lien partagé. */
+  pageInvitation: {
+    titreOnglet: 'Néon Blind — invitation',
+    /** Aperçu du lien dans WhatsApp, Messenger… */
+    apercu: 'On t’invite à une partie de blind test musical !',
+    invite: 'On t’invite à une partie !',
+    code: 'Code du salon',
+    ouvrir: 'Ouvrir Néon Blind',
+    copier: 'Copier le code',
+    copie: 'Code copié !',
+    sansOuverture: 'L’app ne s’ouvre pas ? Lance Néon Blind, va dans l’onglet En ligne et tape ce code.',
+    pasEncoreApp: 'Pas encore l’app ? Néon Blind arrive bientôt sur l’App Store et Google Play.',
+    lienInvalide: 'Ce lien d’invitation est incomplet. Demande le code du salon à la personne qui t’a invité.',
   },
 
   stats: {

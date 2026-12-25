@@ -31,6 +31,7 @@ export const icones = {
   rejoindre: { ios: 'arrow.right.circle.fill', android: 'login', web: 'login' },
   createur: { ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' },
   rejouer: { ios: 'arrow.counterclockwise', android: 'replay', web: 'replay' },
+  partager: { ios: 'square.and.arrow.up', android: 'share', web: 'share' },
 } satisfies Record<string, NomIcone>;
 
 /** Icône de n'importe quel thème : celle du thème principal, ou celle de son groupe (décennies, styles). */

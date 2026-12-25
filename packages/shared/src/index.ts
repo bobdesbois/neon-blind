@@ -8,6 +8,7 @@ export * from './catalogue';
 export * from './catalogue-test';
 export * from './enregistrement';
 export * from './format';
+export * from './invitation';
 export * from './partie';
 export * from './pays';
 export * from './points';

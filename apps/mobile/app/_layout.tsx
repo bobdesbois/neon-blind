@@ -96,6 +96,8 @@ export default function LayoutRacine() {
             <Stack.Screen name="partie" options={{ headerShown: false, gestureEnabled: false }} />
             {/* Salle d'attente d'un salon en ligne : quitter l'écran fait quitter le salon. */}
             <Stack.Screen name="salon" options={{ headerShown: false }} />
+            {/* Lien d'invitation (neonblind://join/K7NX) : entrée dans le salon, puis salle d'attente. */}
+            <Stack.Screen name="join/[code]" options={{ headerShown: false }} />
           </Stack>
         </ThemeProvider>
       </FournisseurProfil>

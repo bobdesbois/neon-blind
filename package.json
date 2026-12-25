@@ -13,6 +13,7 @@
   "scripts": {
     "mobile": "npm run start --workspace=@neon-blind/mobile",
     "tv": "npm run dev --workspace=@neon-blind/tv",
+    "join": "npm run dev --workspace=@neon-blind/join",
     "typecheck": "tsc -p scripts && npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "catalogue": "node scripts/catalogue/importer.ts",
