@@ -24,6 +24,12 @@ describe('invitations', () => {
     });
   });
 
+  it('trouve le serveur quelle que soit la forme donnée par Expo Go', () => {
+    expect(serveurExpoGo('192.168.1.172:8081')).toBe('192.168.1.172:8081');
+    expect(serveurExpoGo('exp://192.168.1.172:8081/--/')).toBe('192.168.1.172:8081');
+    expect(serveurExpoGo('exp://10.0.0.5:8081')).toBe('10.0.0.5:8081');
+  });
+
   it('accepte aussi le tunnel Expo', () => {
     expect(serveurExpoGo('exp://abc-anonymous-8081.exp.direct/--/join/K7NX')).toBe('abc-anonymous-8081.exp.direct');
     expect(lireInvitation('K7NX', 'abc-anonymous-8081.exp.direct')?.lienApp).toBe(
@@ -49,5 +55,6 @@ describe('invitations', () => {
     expect(lireInvitation('K7NX', '192.168.1.172:8081/../autre')).toEqual(attendu);
     expect(lireInvitation('K7NX', 'javascript:alert(1)')).toEqual(attendu);
     expect(serveurExpoGo('neonblind://join/K7NX')).toBeUndefined();
+    expect(serveurExpoGo('exp://8.8.8.8:8081/--/')).toBeUndefined();
   });
 });

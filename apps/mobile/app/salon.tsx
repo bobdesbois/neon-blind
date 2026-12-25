@@ -9,6 +9,7 @@ import {
   textes,
   THEMES,
 } from '@neon-blind/shared';
+import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
@@ -36,12 +37,27 @@ function nomTheme(theme: string): string {
 }
 
 /**
+ * Pendant le développement : le serveur du projet ouvert dans Expo Go (« 192.168.1.172:8081 »),
+ * pris dans la première des adresses données par Expo qui convient. Sans lui, la page d'invitation
+ * ne saurait pas rouvrir Expo Go sur le salon.
+ */
+function serveurDeDeveloppement(code: string): string | undefined {
+  if (!__DEV__) return undefined;
+  const sources = [Constants.expoConfig?.hostUri, Constants.linkingUri, Linking.createURL(`join/${code}`)];
+  for (const source of sources) {
+    const serveur = source ? serveurExpoGo(source) : undefined;
+    if (serveur) return serveur;
+  }
+  console.warn('Invitation (développement) : serveur Expo Go introuvable dans', sources);
+  return undefined;
+}
+
+/**
  * Ouvre le menu de partage du téléphone (WhatsApp, SMS…) avec le code et le lien d'invitation.
- * Pendant le développement, le lien emporte aussi le serveur du projet ouvert dans Expo Go
- * (« 192.168.1.172:8081 »), pour que la page d'invitation sache rouvrir Expo Go sur ce salon.
+ * Pendant le développement, le lien emporte aussi le serveur du projet ouvert dans Expo Go.
  */
 async function inviter(salon: Salon): Promise<void> {
-  const serveurDev = __DEV__ ? serveurExpoGo(Linking.createURL(`join/${salon.code}`)) : undefined;
+  const serveurDev = serveurDeDeveloppement(salon.code);
   try {
     await Share.share({
       message: textes.salon.messageInvitation(nomTheme(salon.theme), salon.code, lienInvitation(salon.code, serveurDev)),

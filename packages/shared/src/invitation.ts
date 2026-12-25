@@ -32,11 +32,12 @@ function serveurExpoGoValable(serveur: string): boolean {
 }
 
 /**
- * Serveur de développement tiré de l'adresse Expo Go du projet
- * (`exp://192.168.1.172:8081/--/join/K7NX` → `192.168.1.172:8081`), ou undefined.
+ * Serveur de développement tiré d'une adresse donnée par Expo Go, quelle que soit sa forme
+ * (`192.168.1.172:8081`, `exp://192.168.1.172:8081/--/`, `exp://192.168.1.172:8081/--/join/K7NX`…),
+ * ou undefined s'il n'y en a pas de valable.
  */
-export function serveurExpoGo(adresseExpoGo: string): string | undefined {
-  const serveur = /^exps?:\/\/([^/]+)\/--\//.exec(adresseExpoGo)?.[1];
+export function serveurExpoGo(adresse: string): string | undefined {
+  const serveur = /^(?:[a-z][a-z0-9+.-]*:\/\/)?([^/?#]+)/i.exec(adresse.trim())?.[1];
   return serveur && serveurExpoGoValable(serveur) ? serveur : undefined;
 }
 
