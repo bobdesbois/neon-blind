@@ -197,6 +197,8 @@ export const fr = {
     sansOuverture: 'L’app ne s’ouvre pas ? Lance Néon Blind, va dans l’onglet En ligne et tape ce code.',
     pasEncoreApp: 'Pas encore l’app ? Néon Blind arrive bientôt sur l’App Store et Google Play.',
     lienInvalide: 'Ce lien d’invitation est incomplet. Demande le code du salon à la personne qui t’a invité.',
+    /** Pendant le développement seulement. Ex. « Test : ouverture dans Expo Go (192.168.1.172:8081) ». */
+    modeDev: (serveur: string) => `Test : ouverture dans Expo Go (${serveur})`,
   },
 
   stats: {

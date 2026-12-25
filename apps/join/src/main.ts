@@ -66,9 +66,11 @@ function afficher(racine: HTMLElement): void {
   racine.append(carte);
 
   // Un vrai lien, touché par le joueur : les navigateurs n'ouvrent une app que sur un geste de sa part.
+  // Sur Android, Chrome n'ouvre une app que par une adresse « intent://… » qui la nomme.
   const ouvrir = element('a', 'bouton bouton-principal', t.ouvrir);
-  ouvrir.href = invitation.lienApp;
+  ouvrir.href = /android/i.test(navigator.userAgent) ? invitation.lienAndroid : invitation.lienApp;
   racine.append(ouvrir);
+  if (invitation.serveurDev) racine.append(element('p', 'texte discret petit', t.modeDev(invitation.serveurDev)));
 
   const boutonCopier = element('button', 'bouton bouton-secondaire', t.copier);
   boutonCopier.type = 'button';

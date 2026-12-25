@@ -19,24 +19,31 @@ describe('invitations', () => {
     expect(lireInvitation(parametres.code ?? null, parametres.dev ?? null)).toEqual({
       code: 'K7NX',
       lienApp: 'exp://192.168.1.172:8081/--/join/K7NX',
+      lienAndroid: 'intent://192.168.1.172:8081/--/join/K7NX#Intent;scheme=exp;package=host.exp.exponent;end',
+      serveurDev: '192.168.1.172:8081',
     });
   });
 
   it('accepte aussi le tunnel Expo', () => {
     expect(serveurExpoGo('exp://abc-anonymous-8081.exp.direct/--/join/K7NX')).toBe('abc-anonymous-8081.exp.direct');
     expect(lireInvitation('K7NX', 'abc-anonymous-8081.exp.direct')?.lienApp).toBe(
-      'exp://abc-anonymous-8081.exp.direct/--/join/K7NX',
+      'exps://abc-anonymous-8081.exp.direct/--/join/K7NX',
     );
   });
 
   it('remet au propre un code abîmé, refuse un code incomplet', () => {
-    expect(lireInvitation(' k7nx ', null)).toEqual({ code: 'K7NX', lienApp: 'neonblind://join/K7NX' });
+    expect(lireInvitation(' k7nx ', null)).toEqual({
+      code: 'K7NX',
+      lienApp: 'neonblind://join/K7NX',
+      lienAndroid: 'neonblind://join/K7NX',
+      serveurDev: null,
+    });
     expect(lireInvitation('K7N', null)).toBeNull();
     expect(lireInvitation(null, null)).toBeNull();
   });
 
   it('ignore un serveur « dev » qui ne serait pas un PC du réseau local ou un tunnel Expo', () => {
-    const attendu = { code: 'K7NX', lienApp: 'neonblind://join/K7NX' };
+    const attendu = { code: 'K7NX', lienApp: 'neonblind://join/K7NX', lienAndroid: 'neonblind://join/K7NX', serveurDev: null };
     expect(lireInvitation('K7NX', 'site-pirate.example:8081')).toEqual(attendu);
     expect(lireInvitation('K7NX', '8.8.8.8:8081')).toEqual(attendu);
     expect(lireInvitation('K7NX', '192.168.1.172:8081/../autre')).toEqual(attendu);

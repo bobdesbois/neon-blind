@@ -11,6 +11,8 @@ export const INVITATION = {
   page: 'https://bobdesbois.github.io/neon-blind/join/',
   /** Schéma d'adresse de l'app (`scheme` dans apps/mobile/app.json). */
   schemaApp: 'neonblind',
+  /** Identifiant Android d'Expo Go (utilisé pendant le développement). */
+  paquetExpoGo: 'host.exp.exponent',
 } as const;
 
 /** Adresse qui ouvre l'app sur l'entrée dans un salon : `neonblind://join/K7NX`. */
@@ -50,16 +52,38 @@ export function lienInvitation(code: string, serveurDev?: string): string {
 }
 
 /**
- * Ce que la page d'invitation tire de son adresse (`?code=…&dev=…`) : le code du salon et
- * l'adresse qui ouvre l'app, ou null si le lien est incomplet.
+ * Adresse « intent » de Chrome sur Android (`intent://…#Intent;scheme=exp;package=…;end`) : elle nomme
+ * l'app à ouvrir, et c'est la forme que Chrome accepte le plus sûrement (une adresse `exp://` simple
+ * n'y fait rien).
  */
-export function lireInvitation(
-  codeRecu: string | null,
-  serveurDevRecu: string | null,
-): { code: string; lienApp: string } | null {
+function lienIntentAndroid(adresse: string, paquet: string): string {
+  const [schema, reste] = adresse.split('://');
+  return `intent://${reste}#Intent;scheme=${schema};package=${paquet};end`;
+}
+
+export type Invitation = {
+  code: string;
+  /** Adresse qui ouvre l'app (iPhone, et Android sans Chrome). */
+  lienApp: string;
+  /** Même adresse sous la forme que préfère Chrome sur Android. */
+  lienAndroid: string;
+  /** Serveur Expo Go visé pendant le développement (affiché sur la page), sinon null. */
+  serveurDev: string | null;
+};
+
+/**
+ * Ce que la page d'invitation tire de son adresse (`?code=…&dev=…`) : le code du salon et
+ * les adresses qui ouvrent l'app, ou null si le lien est incomplet.
+ */
+export function lireInvitation(codeRecu: string | null, serveurDevRecu: string | null): Invitation | null {
   const code = nettoyerCode(codeRecu ?? '');
   if (!codeComplet(code)) return null;
-  const lien =
-    serveurDevRecu && serveurExpoGoValable(serveurDevRecu) ? `exp://${serveurDevRecu}/--/join/${code}` : lienApp(code);
-  return { code, lienApp: lien };
+  if (serveurDevRecu && serveurExpoGoValable(serveurDevRecu)) {
+    // Le tunnel Expo passe par https : Expo Go l'ouvre avec « exps:// ».
+    const schema = serveurDevRecu.includes('.exp.direct') ? 'exps' : 'exp';
+    const lien = `${schema}://${serveurDevRecu}/--/join/${code}`;
+    return { code, lienApp: lien, lienAndroid: lienIntentAndroid(lien, INVITATION.paquetExpoGo), serveurDev: serveurDevRecu };
+  }
+  // Vraie version de l'app : son identifiant Android sera fixé à la compilation (étape 5).
+  return { code, lienApp: lienApp(code), lienAndroid: lienApp(code), serveurDev: null };
 }
